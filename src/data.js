@@ -98,7 +98,7 @@ export const FILMS = {
     note: '戒指单品类模板：手是唯一主体，脸不入画；五个固定手势叠上掌心托戒、条纹玻璃杯三种持有方式，软光硬光双版对照。',
   },
   'w-swap': {
-    title: '换面',
+    title: '变妆',
     spec: 'LOOK CHANGE · 13s',
     group: 'brand',
     groupLabel: '人物变妆',
@@ -159,7 +159,7 @@ export const WORKS = [
   },
   {
     slug: 'w-swap',
-    title: '换面',
+    title: '变妆',
     spec: 'LOOK CHANGE · 13s',
     cat: '人物变妆',
     dur: 13,
