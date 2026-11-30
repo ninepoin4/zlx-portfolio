@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>欢迎，这里是我对我的介绍</title>
-<meta name="description" content="周连旭：AI 影像、工作流系统与全栈实现。把生成、剪辑与部署，缝成一条可以反复出片的产线。" />
+<title>周连旭 — AI 影像工程与自动化工作流</title>
+<meta name="description" content="周连旭：做商业可用的 AI 视频工作流。从产品图到 1080×1920 竖版成片，解决材质保真、文案先审与批量后期合成。" />
 <meta name="theme-color" content="#08090b" />
-<meta property="og:title" content="周连旭 — 在模型与镜头之间" />
-<meta property="og:description" content="AI 影像 / 工作流系统 / 全栈实现。精选短片与自建产线。" />
+<meta property="og:title" content="周连旭 — AI 影像工程与自动化工作流" />
+<meta property="og:description" content="LumaForge 图像成片产线、ComfyUI 出图台与 13 条真实商业 AI 短片。" />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="https://tomatocat.top/media/hero-poster.jpg" />
 <meta property="og:url" content="https://tomatocat.top/" />
@@ -16,318 +16,359 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308090b'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23e2452a'/%3E%3C/svg%3E" />
 <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/fonts/zlx-serif.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/dm-mono-400.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
 
-<!-- grain + vignette -->
-<div class="grain" aria-hidden="true"></div>
+<!-- Persistent single-canvas WebGL stage -->
+<canvas class="stage-gl" id="gl" aria-hidden="true"></canvas>
+
+<!-- Subtle hairline scroll progress -->
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
 
-<!-- loader -->
-<div class="loader" id="loader">
-  <p class="loader__k">PORTFOLIO — 2026</p>
-  <div class="loader__stage" aria-hidden="true">
-    <div class="loader__rule"></div>
-    <div class="loader__rig" id="loaderRig">
-      <svg class="pelican" viewBox="0 0 470 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g stroke="#ece6db" stroke-linecap="round" stroke-linejoin="round">
-        <g class="pelican__far" stroke-opacity=".38">
-          <path id="crankFar" d="M210 182L203 162" stroke="#ece6db" stroke-width="2.2" stroke-linecap="round"/>
-          <path id="legFar" d="M205.5 106L245 129L203 162.2" stroke="#ece6db" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
-          <path id="footFar" d="M203 162.2l9 2M203 162.2l8 4.5M203 162.2l4.5 5.5" stroke="#ece6db" stroke-width="1.9" stroke-linecap="round"/>
-          <path id="pedalFar" d="M197 163.7h12" stroke="#ece6db" stroke-width="2.6" stroke-linecap="round"/>
-        </g>
-          <g class="pelican__wheel">
-            <circle cx="116" cy="184" r="52" stroke-width="2.4"/>
-            <circle cx="116" cy="184" r="45" stroke-width="1" stroke-opacity=".28"/>
-            <path d="M64 184H168M116 132V236M79.2 147.2L152.8 220.8M152.8 147.2L79.2 220.8" stroke-width="1.2" stroke-opacity=".4"/>
-            <circle cx="116" cy="184" r="4" fill="#e2452a" stroke="none"/>
-          </g>
-          <g class="pelican__wheel">
-            <circle cx="328" cy="184" r="52" stroke-width="2.4"/>
-            <circle cx="328" cy="184" r="45" stroke-width="1" stroke-opacity=".28"/>
-            <path d="M276 184H380M328 132V236M291.2 147.2L364.8 220.8M364.8 147.2L291.2 220.8" stroke-width="1.2" stroke-opacity=".4"/>
-            <circle cx="328" cy="184" r="4" fill="#e2452a" stroke="none"/>
-          </g>
-          <g stroke-width="2.6" stroke-opacity=".9">
-            <path d="M210 182L116 184"/>
-            <path d="M210 182L172 110"/>
-            <path d="M172 110L116 184"/>
-            <path d="M210 182L284 124"/>
-            <path d="M172 110L288 104"/>
-            <path d="M288 104L284 124"/>
-            <path d="M284 124L328 184"/>
-            <path d="M288 104L297 91"/>
-            <path d="M292 91H316" stroke-width="3.4"/>
-          </g>
-          <g transform="translate(170 106) rotate(-3)"><rect x="-20" y="-4.5" width="40" height="9" rx="4.5" fill="#ece6db" stroke="none"/></g>
-        </g>
-        <g class="pelican__bird">
-          <path d="M166 96C148 92 134 88 126 90C134 102 150 108 166 104Z" fill="#ece6db"/>
-          <ellipse cx="206" cy="88" rx="46" ry="30" fill="#ece6db" transform="rotate(-8 206 88)"/>
-          <path d="M234 70C250 64 248 46 260 38" stroke="#ece6db" stroke-width="19" stroke-linecap="round"/>
-          <ellipse cx="265" cy="36" rx="15" ry="13.6" fill="#ece6db" transform="rotate(-16 265 36)"/>
-          <path d="M280 40L353 43C342 78 302 84 280 48Z" fill="#e2452a"/>
-          <path d="M277 27.5L352 34.5L350 40L277 38.2Z" fill="#cfc5b4"/>
-          <circle cx="273" cy="30" r="2.6" fill="#08090b"/>
-          <path d="M178 76C198 66 226 74 238 92C226 102 194 104 178 94Z" fill="#d3cbba"/>
-          <path d="M190 82C202 79 216 83 227 90" stroke="#08090b" stroke-opacity=".16" stroke-width="1.4"/>
-          <path d="M186 89C199 88 211 91 220 97" stroke="#08090b" stroke-opacity=".16" stroke-width="1.4"/>
-          <path d="M232 74C258 74 282 82 301 89L298 96C278 94 252 92 230 90Z" fill="#ece6db"/>
-        </g>
-        <path id="crankNear" d="M210 182L216.9 202" stroke="#ece6db" stroke-width="2.6" stroke-linecap="round"/>
-        <path id="legNear" d="M204 108L225.5 148.7L216.9 202" stroke="#ece6db" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-        <path id="footNear" d="M216.9 202l10 2M216.9 202l9 5M216.9 202l5 6" stroke="#ece6db" stroke-width="2.2" stroke-linecap="round"/>
-        <path id="pedalNear" d="M210.9 203.5h12" stroke="#ece6db" stroke-width="3" stroke-linecap="round"/>
-      </svg>
-    </div>
+<!-- Fast non-blocking entry curtain (waits only for fonts, max ~650ms) -->
+<div class="curtain" id="curtain" aria-hidden="true">
+  <div class="curtain__row">
+    <span class="curtain__mark">ZHOU LIANXU · AI CINEMA &amp; SYSTEMS</span>
+    <span class="curtain__pct"><em id="curtainPct">00</em> / 100</span>
   </div>
-  <div class="loader__foot">
-    <p class="loader__name">周连旭<em>/ ZHOU LIANXU</em></p>
-    <p class="loader__pct"><span id="loaderPct">00</span><em>/ 100</em></p>
-  </div>
+  <div class="curtain__bar"><i id="curtainBar"></i></div>
 </div>
 
-<!-- custom cursor -->
+<!-- Custom cursor (fine pointer only) -->
 <div class="cursor" id="cursor" aria-hidden="true">
   <div class="cursor__ring"><span id="cursorLabel"></span></div>
   <div class="cursor__dot"></div>
 </div>
 
-<!-- nav -->
+<!-- Persistent editorial HUD navigation -->
 <header class="nav" id="nav">
   <a class="nav__mark" href="#top" aria-label="回到顶部">
     <span class="nav__name">周连旭</span>
-    <span class="nav__en">ZHOU LIANXU</span>
+    <span class="nav__en">[ AI VIDEO &amp; SYSTEMS ]</span>
   </a>
+
   <nav class="nav__menu" aria-label="主导航">
     <a href="#work"><b>01</b>影像</a>
-    <a href="#flow"><b>02</b>工作流</a>
-    <a href="#systems"><b>03</b>作品</a>
+    <a href="#flow"><b>02</b>产线</a>
+    <a href="#systems"><b>03</b>系统</a>
     <a href="#about"><b>04</b>关于</a>
   </nav>
+
   <div class="nav__right">
-    <span class="nav__clock" id="clock">--:--</span>
-    <a class="nav__cta" data-magnetic="0.18" href="#contact" data-cursor="联系">联系 <span>↗</span></a>
+    <span class="nav__clock" id="clock">--:-- CST</span>
+    <button class="nav__pill" id="loupeToggle" type="button" aria-pressed="false" title="切换 WebGL 光学放大镜 (快捷键 M)">
+      <span>LOUPE</span><b id="loupeState">[+]</b>
+    </button>
+    <button class="nav__swatch" id="themeToggle" type="button" aria-label="切换页面基调" title="切换暗色 / 纸白浏览基调">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="7" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="0.9" />
+        <path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor" />
+      </svg>
+    </button>
+    <a class="nav__cta" data-magnetic="0.16" href="#contact" data-cursor="联系">CONTACT <span>↗</span></a>
   </div>
 </header>
 
-<div class="edge" aria-hidden="true"><span>PORTFOLIO / 2026 / HANGZHOU</span></div>
+<div class="edge" aria-hidden="true"><span>HANGZHOU · 30.27°N 120.15°E · 2026</span></div>
 
 <main id="main">
 
   <!-- ================= HERO ================= -->
   <section class="hero" id="top">
-    <div class="hero__stage">
-      <div class="hero__sky" aria-hidden="true"></div>
-      <video class="hero__film" id="heroFilm" autoplay muted loop playsinline preload="auto" poster="/media/hero-poster.jpg">
-        <source src="/media/hero.mp4" type="video/mp4" />
-      </video>
-      <canvas class="hero__gl" id="gl" aria-hidden="true"></canvas>
-      <div class="hero__veil" aria-hidden="true"></div>
-      <div class="hero__vig" aria-hidden="true"></div>
-      <div class="hero__beam" id="beam" aria-hidden="true"></div>
-    </div>
-
+    <div class="hero__vig" aria-hidden="true"></div>
     <div class="hero__content wrap">
       <div class="hero__top">
-        <p class="eyebrow"><i class="dot"></i>AI CINEMA · WORKFLOW · FULL-STACK</p>
-        <p class="hero__coord">30.2741°N — 120.1551°E<br />HANGZHOU, CN</p>
+        <p class="eyebrow"><i class="dot"></i>[ AI VIDEO PIPELINE · COMFYUI · FULL-STACK ]</p>
+        <p class="hero__coord">HANGZHOU, CN<br />30.2741°N — 120.1551°E</p>
       </div>
 
-      <h1 class="hero__title">
-        <span class="line"><span><span class="ch">在</span><span class="ch">模</span><span class="ch">型</span></span></span>
-        <span class="line"><span><span class="ch">与</span><span class="ch hero__cycle" aria-hidden="true"><span class="hero__cycle-in"><i>镜头</i><i>文字</i><i>审美</i><i>流程</i><i>世界</i><i>镜头</i></span></span><span class="sr-only">镜头</span></span></span>
-        <span class="line line--last">
-          <span><span class="ch">之</span><span class="ch">间</span><i class="hero__period">.</i></span>
-          <em>between the model<br />and the lens</em>
-        </span>
-      </h1>
+      <div class="hero__stage-meta" aria-hidden="true">
+        <span>SPECIMEN / 01</span>
+        <span>CHROME RIBBON &amp; BAROQUE PEARL</span>
+        <span>DRAG TO ORBIT · TOGGLE LOUPE [+]</span>
+      </div>
+
+      <div class="hero__body">
+        <h1 class="hero__title">
+          <span class="line"><span><span class="ch">把</span><span class="ch">商</span><span class="ch">业</span><span class="ch hero__gap">A</span><span class="ch">I</span><span class="ch">视</span><span class="ch">频</span></span></span>
+          <span class="line"><span><span class="ch">做</span><span class="ch">成</span><span class="ch">稳</span><span class="ch">定</span><span class="ch">产</span><span class="ch">线</span><i class="hero__period">.</i></span></span>
+        </h1>
+        <p class="hero__en">Reliable AI cinema pipelines — from a single product photo to final 9:16 delivery.</p>
+      </div>
 
       <div class="hero__foot">
-        <p class="hero__lede">把生成、剪辑与部署缝成一条产线。<br />一个人，也能稳定出片。</p>
-        <div class="hero__scroll"><span>SCROLL</span><i></i></div>
-        <p class="hero__count"><b class="cn">精选</b> FILMS<br /><b>04</b> SYSTEMS</p>
+        <p class="hero__lede">
+          周连旭，在杭州做珠宝与电商 AI 影像系统。<br />
+          先人工过稿、再跑分镜生成，改版只重渲后期，真实项目累计跑过 <b>2,000+</b> 次。
+        </p>
+        <a class="hero__scroll" href="#work" data-cursor="下滑">
+          <span>EXPLORE REELS</span>
+          <i></i>
+        </a>
+        <p class="hero__count">
+          <span><b>13</b> REELS</span>
+          <span><b>04</b> SYSTEMS</span>
+          <span><b>2,000+</b> RUNS</span>
+        </p>
       </div>
     </div>
   </section>
 
   <!-- ================= 00 STATEMENT ================= -->
   <section class="statement" id="overture">
-    <img class="sec-sky sec-sky--ov" src="/media/sky-overture.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1800" height="1007" />
     <div class="wrap statement__grid">
       <div class="label">
         <span class="label__no">00</span>
-        <span class="label__txt">序 / OVERTURE</span>
+        <span class="label__txt">[ PREMISE / 工程前提 ]</span>
       </div>
-      <p class="statement__text" data-split-words>我把模型、剪辑与部署，<br />缝成一条可以反复出片的产线。</p>
-      <p class="statement__side">一个人 · 一套系统<br />十三个月 · 十三部片</p>
+      <p class="statement__text" data-split-words>
+        商业 AI 视频最贵的不是单次算力，是反复抽卡和客户改稿带来的返工成本。
+      </p>
+      <p class="statement__side">
+        2025 — 2026 / 杭州 · 临沂<br />
+        1 套主力产线 · 4 个内部系统<br />
+        已验证 18 类产品拍摄规律
+      </p>
     </div>
   </section>
 
-  <!-- ================= 01 WORK ================= -->
+  <!-- ================= 01 WORK / FILMS ================= -->
   <section class="works-sec" id="work">
     <div class="wrap">
       <header class="sec-head">
         <div class="label">
           <span class="label__no">01</span>
-          <span class="label__txt">影像 / FILM</span>
+          <span class="label__txt">[ REELS / 影像交付 ]</span>
         </div>
-        <h2 class="sec-title">影像<em>Selected Film</em></h2>
-        <p class="sec-note">2025 — 2026 · 四部精选 · 全部由自建工作流出片</p>
+        <h2 class="sec-title">影像交付<em>Selected Reels</em></h2>
+        <p class="sec-note">悬停在右侧 3D 展框实时预览 · 点击打开播放器</p>
       </header>
 
       <ol class="works" id="workList"></ol>
 
       <div class="reel">
         <div class="reel__head">
-          <span>ARCHIVE — 部分成片</span>
-          <span>HOVER TO PAUSE</span>
+          <span>[ ARCHIVE — 15 条真实成片样本 ]</span>
+          <div class="reel__filters" id="reelFilters" role="tablist" aria-label="成片分类筛选">
+            <button type="button" class="is-active" data-filter="all">ALL [15]</button>
+            <button type="button" data-filter="brand">品牌视觉 [4]</button>
+            <button type="button" data-filter="detail">详情页 [3]</button>
+            <button type="button" data-filter="mood">意象/氛围 [3]</button>
+            <button type="button" data-filter="talk">口播/剧情 [5]</button>
+          </div>
         </div>
-        <div class="reel__viewport">
+        <div class="reel__grid-wrap">
           <div class="reel__track" id="reelTrack"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= 02 WORKFLOW ================= -->
+  <!-- ================= 02 WORKFLOW / LUMAFORGE ================= -->
   <section class="flow" id="flow">
     <div class="wrap">
       <header class="sec-head">
         <div class="label">
           <span class="label__no">02</span>
-          <span class="label__txt">工作流 / WORKFLOW</span>
+          <span class="label__txt">[ PIPELINE / 主力产线 ]</span>
         </div>
-        <h2 class="sec-title">图像成片<em>LumaForge · image → film</em></h2>
-        <p class="sec-note">一张产品图进，一条能上详情的片子出。</p>
+        <h2 class="sec-title">LumaForge<em>image → 9:16 film</em></h2>
+        <p class="sec-note">单张产品图进，1080×1920 带配音字幕成片出</p>
       </header>
 
       <div class="flow__claim">
-        <p>我不手搓视频，<br />我创作流程<i>.</i></p>
-        <p class="flow__claim-note">用审美挑镜头，用技术把镜头串成产线。<br />文案先审再生成，素材留在任务里，改版只跑后期。<br /><b class="flow__proof">真实项目里，这条产线已经跑过 2000 多次。</b></p>
+        <div>
+          <p class="flow__headline">单条好看靠运气，<br />连续交付靠架构<i>.</i></p>
+          <p class="flow__claim-note">
+            把产品卖点识别、文案确认闸门、分镜生成与 FFmpeg 模板包装拆成解耦节点。
+            文案确认后再调用视频模型，客户改字、换配色或切语种只需重跑后期，不重复消耗视频生成算力。
+            <b class="flow__proof">已在真实电商与珠宝项目里稳定运行 2,000+ 次。</b>
+          </p>
+        </div>
         <figure class="flow__peek">
-          <video class="flow__peek-v" src="/media/loop/w-product-poem.mp4" poster="/media/poster/w-product-poem.jpg" muted loop playsinline preload="none" aria-label="概念片《香篆》：麻布、香炉、串珠，没有一句台词"></video>
-          <figcaption>这条也是它做的</figcaption>
+          <video class="flow__peek-v" src="/media/loop/w-product-poem.mp4" poster="/media/poster/w-product-poem.jpg" muted loop playsinline preload="none" aria-label="概念片《香篆》：麻布、香炉、串珠纯视觉叙事"></video>
+          <figcaption>[ SAMPLE · 香篆 20s ] 产线直出样片</figcaption>
         </figure>
       </div>
 
+      <!-- Interactive Simulator: Input -> Pipeline -> Output -->
       <div class="flow__sub">
-        <span>SYSTEM / 工作台</span>
-        <span>LOCAL-FIRST · BROWSER</span>
+        <span>[ SIMULATOR / 产线机制交互演练 ]</span>
+        <span>CLICK TO COMPARE RAW VS COMPOSITED</span>
       </div>
 
-      <figure class="flow__shot">
-        <div class="flow__shot-img">
-          <img src="/media/app-home.webp" alt="图像成片工作台：01 产品图上传、02 参考、03 风格模板与成片时长、04 后期模板，四块面板在同一个页面里" width="1440" height="1220" loading="lazy" decoding="async" />
-          <button type="button" class="flow__zone" style="--x:2.5%;--y:9.6%;--w:31.1%;--h:51.5%" aria-label="01 产品图：1–6 张白底、细节或模特图，也可以输入货号">
-            <b>01</b><span>产品图 · 1–6 张，或输货号</span>
-          </button>
-          <button type="button" class="flow__zone" style="--x:34.7%;--y:62.5%;--w:31.1%;--h:36.6%" aria-label="02 参考：模特、场景、视频参考，都可以不传">
-            <b>02</b><span>参考 · 模特 / 场景 / 视频</span>
-          </button>
-          <button type="button" class="flow__zone" style="--x:34.7%;--y:9.6%;--w:62.3%;--h:51.5%" aria-label="03 风格模板：五种内容风格与成片时长">
-            <b>03</b><span>风格模板 · 五种风格与时长</span>
-          </button>
-          <button type="button" class="flow__zone" style="--x:34.7%;--y:62.5%;--w:62.3%;--h:36.6%" aria-label="04 后期模板：五套字幕、花字与配色，不重新生成素材">
-            <b>04</b><span>后期模板 · 不重新生成素材</span>
-          </button>
+      <div class="sim" id="simBox">
+        <div class="sim__controls">
+          <div class="sim__tabs" id="simTabs" role="tablist" aria-label="选择成片案例"></div>
+          <div class="sim__stage-meta">
+            <div class="sim__block">
+              <span class="sim__k">[ 01 / 输入条件 ]</span>
+              <p id="simInput"></p>
+            </div>
+            <div class="sim__block">
+              <span class="sim__k">[ 02 / 文案先审闸门 ]</span>
+              <p id="simCopy"></p>
+            </div>
+            <div class="sim__block">
+              <div class="sim__layer-head">
+                <span class="sim__k">[ 03 / 非破坏性后期开关 ]</span>
+                <button type="button" class="sim__toggle" id="simLayerToggle" aria-pressed="true">
+                  后期包装层: ON
+                </button>
+              </div>
+              <p id="simLayerNote"></p>
+            </div>
+            <pre class="sim__json" id="simJson"></pre>
+          </div>
         </div>
-        <figcaption>
-          <span>四块面板在同一页：上传、参考、风格、后期，点一次开始跑。</span>
-          <span>点任意一块，看它负责哪一段。</span>
-        </figcaption>
-      </figure>
+        <div class="sim__preview">
+          <div class="sim__phone">
+            <video id="simVideo" muted loop playsinline preload="metadata"></video>
+            <div class="sim__overlay" id="simOverlay">
+              <span class="sim__badge" id="simBadge"></span>
+              <span class="sim__sub">FFMPEG TEMPLATE OVERLAY ACTIVE</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
+      <!-- Workbench 4-Panel Inspector (Fixed coordinates!) -->
       <div class="flow__sub">
-        <span>PIPELINE / 产线</span>
-        <span>六段 · 一次点完</span>
+        <span>[ WORKBENCH / 真实工作台拆解 ]</span>
+        <span>LOCAL-FIRST · CLICK PANELS 01–04</span>
+      </div>
+
+      <div class="workbench">
+        <figure class="flow__shot">
+          <div class="flow__shot-img">
+            <img src="/media/app-home.webp" alt="LumaForge 图像成片工作台：01 产品图、02 参考约束、03 风格模板与时长、04 后期模板" width="1440" height="1220" loading="lazy" decoding="async" />
+            <!-- 01 Top-Left -->
+            <button type="button" class="flow__zone is-on" data-zone="01" style="--x:2.5%;--y:9.6%;--w:31.1%;--h:51.5%" aria-label="01 产品图：1–6 张或输入货号">
+              <b>01</b><span>产品图 · 1–6 张或 SKU</span>
+            </button>
+            <!-- 02 Bottom-Left (FIXED: was overlapping 04 at x=34.7%) -->
+            <button type="button" class="flow__zone" data-zone="02" style="--x:2.5%;--y:62.5%;--w:31.1%;--h:36.6%" aria-label="02 参考约束：模特、场景、运镜参考">
+              <b>02</b><span>参考约束 · 可选</span>
+            </button>
+            <!-- 03 Top-Right -->
+            <button type="button" class="flow__zone" data-zone="03" style="--x:34.7%;--y:9.6%;--w:62.3%;--h:51.5%" aria-label="03 风格模板与时长">
+              <b>03</b><span>风格模板 · 5 种风格与时长</span>
+            </button>
+            <!-- 04 Bottom-Right -->
+            <button type="button" class="flow__zone" data-zone="04" style="--x:34.7%;--y:62.5%;--w:62.3%;--h:36.6%" aria-label="04 后期模板：不重跑素材">
+              <b>04</b><span>后期模板 · 非破坏性合成</span>
+            </button>
+          </div>
+          <figcaption>
+            <span>四块面板同屏调度：点击截图上任意区域 01–04，右侧查看工程逻辑。</span>
+            <span>NO RE-GENERATION ON COPY EDIT</span>
+          </figcaption>
+        </figure>
+
+        <aside class="inspector" id="zoneInspector" aria-live="polite">
+          <p class="inspector__code" id="insCode">01 / INPUT</p>
+          <h3 class="inspector__title" id="insTitle"></h3>
+          <p class="inspector__summary" id="insSummary"></p>
+          <p class="inspector__detail" id="insDetail"></p>
+          <pre class="inspector__codebox" id="insSample"></pre>
+        </aside>
+      </div>
+
+      <!-- 6-Stage Pipeline Ledger -->
+      <div class="flow__sub">
+        <span>[ PIPELINE / 六段流水线 ]</span>
+        <span>ONE CLICK EXECUTION</span>
       </div>
 
       <ol class="flow__steps">
         <li class="flow__step">
           <span class="flow__step-no">01</span>
-          <h3>产品图<em>INPUT</em></h3>
-          <p>1–6 张白底、细节或模特图；也能输入货号，从 NAS 里挑。</p>
+          <h3>输入<em>INPUT</em></h3>
+          <p>上传 1–6 张白底、细节或模特图；也支持按货号从本地 NAS 自动匹配图库。</p>
         </li>
         <li class="flow__step">
           <span class="flow__step-no">02</span>
-          <h3>判断<em>JUDGE</em></h3>
-          <p>先在 18 类产品风格里判定一种，再由风格分配场景组。</p>
+          <h3>判定<em>CLASSIFY</em></h3>
+          <p>先归入 18 类产品知识库之一，由品类特性决定景别比例与台面材质。</p>
         </li>
         <li class="flow__step">
           <span class="flow__step-no">03</span>
-          <h3>文案<em>COPY</em></h3>
-          <p>出稿即暂停。改完再调视频模型，钱花在确认过的稿子上。</p>
+          <h3>审稿<em>GATE</em></h3>
+          <p>生成卖点与口播稿后强制暂停；人工确认文案再启动视频模型，拒绝无效算力。</p>
         </li>
         <li class="flow__step">
           <span class="flow__step-no">04</span>
-          <h3>画面<em>FRAME</em></h3>
-          <p>分镜按风格配镜头位；重出会换一套台面与光位。</p>
+          <h3>生成<em>RENDER</em></h3>
+          <p>分镜脚本按模板调度机位；单镜头不满意可局部重出，不影响已确认的片段。</p>
         </li>
         <li class="flow__step">
           <span class="flow__step-no">05</span>
-          <h3>后期<em>FINISH</em></h3>
-          <p>字幕、花字、配音、BGM、Logo 五套模板，位置能拖。</p>
+          <h3>合成<em>COMPOSITE</em></h3>
+          <p>字幕、花字、配音、BGM 与品牌 Logo 走五套预设模板，位置可拖拽微调。</p>
         </li>
         <li class="flow__step">
           <span class="flow__step-no">06</span>
           <h3>交付<em>DELIVER</em></h3>
-          <p>1080×1920、30fps、H.264 + AAC，附时间轴 edit_plan.json。</p>
+          <p>直出 1080×1920、30fps、H.264 + AAC 成片，并留存可二次剪辑的 edit_plan.json。</p>
         </li>
       </ol>
 
       <div class="flow__spec">
-        <span><b>10–40 S</b> 单条时长</span>
+        <span><b>10–40 S</b> 单条成片时长</span>
         <span><b>5 种语言</b> 中 / 日 / 英 / 韩 / 俄</span>
-        <span><b>18 类</b> 产品风格知识库</span>
+        <span><b>18 类</b> 产品拍摄知识库</span>
+        <span><b>1080×1920</b> H.264 + edit_plan.json</span>
       </div>
 
+      <!-- Hand-Made Experimental Film -->
       <div class="flow__sub">
-        <span>HAND-MADE / 手搓</span>
-        <span>个人全流程 · 2026</span>
+        <span>[ HAND-CRAFTED / 个人全流程实验片 ]</span>
+        <span>NOT VIA AUTOMATED PIPELINE · 2026</span>
       </div>
 
       <div class="flow__hand">
         <div class="flow__hand-copy">
-          <h3>如果你想看我手搓？</h3>
-          <p>这是我的全流程自创 AIGC 视频：脚本、分镜、生成、配音、剪辑一个人做完，不经过上面那条产线。</p>
+          <h3>不走产线、纯手搓的上限测试：61 秒个人短片</h3>
+          <p>
+            为了校准自动化产线的审美标准，我也会偶尔脱开流水线做一条全手工精修的实验片。
+            这条 61 秒短片从分镜脚本、图生视频抽帧筛选、DAW 原创配乐编曲到最终剪辑全部独立完成。
+          </p>
         </div>
         <figure class="flow__film">
           <div class="flow__player">
             <video class="flow__video" src="/media/handmade.mp4" poster="/media/handmade.jpg" playsinline preload="none"></video>
-            <button type="button" class="flow__play" aria-label="播放全片，61 秒">
+            <button type="button" class="flow__play" aria-label="播放 61 秒个人实验短片">
               <span class="flow__play-ring"><i></i></span>
-              <span class="flow__play-txt">PLAY · 01:01</span>
+              <span class="flow__play-txt">PLAY EXPERIMENTAL · 01:01</span>
             </button>
           </div>
           <figcaption>
-            <span>61 秒 · 一个人，从脚本做到成片</span>
+            <span>61 秒 · 脚本 / 生成 / DAW 编曲 / 剪辑</span>
             <span>2026 / 16:9</span>
           </figcaption>
         </figure>
       </div>
-
     </div>
   </section>
 
-  <!-- ================= 03 SYSTEMS ================= -->
+  <!-- ================= 03 SYSTEMS (Continuous Paper Transition via @property) ================= -->
   <section class="systems" id="systems">
     <div class="wrap">
-      <header class="sec-head sec-head--paper">
+      <header class="sec-head">
         <div class="label">
           <span class="label__no">03</span>
-          <span class="label__txt">作品 / WORKS</span>
+          <span class="label__txt">[ SYSTEMS / 工程作品 ]</span>
         </div>
-        <h2 class="sec-title">我的其他作品<em>other work · 2025 – 2026</em></h2>
-        <p class="sec-note">除了产线，还在写这些东西。</p>
+        <h2 class="sec-title">工程与系统<em>Systems &amp; Tooling</em></h2>
+        <p class="sec-note">把模型封装成非技术团队每天能用的生产工具</p>
       </header>
 
       <div class="sys-grid" id="sysGrid"></div>
 
       <div class="lab">
-        <p class="lab__title">实验室 / LAB</p>
+        <p class="lab__title">[ LAB / 技术原型 ]</p>
         <ul class="lab__list" id="labList"></ul>
       </div>
 
@@ -335,34 +376,40 @@
     </div>
   </section>
 
-  <!-- ================= 04 ABOUT ================= -->
+  <!-- ================= 04 ABOUT & CV ================= -->
   <section class="about" id="about">
     <div class="wrap">
       <header class="sec-head">
         <div class="label">
           <span class="label__no">04</span>
-          <span class="label__txt">关于 / ABOUT</span>
+          <span class="label__txt">[ ABOUT / 关于我 ]</span>
         </div>
       </header>
 
-      <p class="about__big" data-split-words>营销出身，工程自修。<br />像导演一样想，像工程师一样做。</p>
+      <p class="about__big" data-split-words>
+        营销本科转 AI 工程开发：写代码之前，先算清楚业务转化与交付成本。
+      </p>
 
       <div class="about__cols">
         <figure class="about__portrait" data-reveal>
           <span class="about__glow" aria-hidden="true"></span>
           <img src="/media/portrait.webp" alt="周连旭，2026 年，杭州" width="1016" height="1439" loading="lazy" />
-          <figcaption>周连旭 / ZHOU LIANXU — 2026</figcaption>
+          <figcaption>ZHOU LIANXU · HANGZHOU · 2026</figcaption>
         </figure>
-        <p class="about__body">
-          2025 年从营销管理毕业，进电商做 AI 应用。一年里从 0 搭出出图台与成片产线，也把账号做到 400 万播放。
-          现在在珠宝传媒公司做 AI 影像与工作流 —— 从一张产品图，到一条能交付的成片。
-        </p>
+        <div class="about__body">
+          <p>
+            2025 年营销管理本科毕业后进入电商 IT 部门，从零搭建公司的 ComfyUI 后端与可视化出图台，让美工部门出图效率提升 300%；同步在业余时间运营 B 站与小红书内容矩阵，累计跑出 400 万+ 播放。
+          </p>
+          <p>
+            2026 年起在杭州珠宝传媒负责 AI 影像工作流，主力开发 LumaForge——把原本看天吃饭的 AI 抽卡视频，做成“文案可审核、后期可替换、算力可预期”的工程系统。此外长期做电子音乐编曲（DAW）与长篇写作，对视听节奏有直接的一线体感。
+          </p>
+        </div>
         <dl class="about__spec">
-          <div><dt>意向</dt><dd>AI 应用工程师 / AI 产品经理</dd></div>
-          <div><dt>城市</dt><dd>杭州</dd></div>
-          <div><dt>状态</dt><dd>在职 · 两周内到岗</dd></div>
-          <div><dt>工具</dt><dd>ComfyUI / Cursor / Claude Code / Python</dd></div>
-          <div><dt>延伸</dt><dd>编曲 · 网文 · 跨媒介叙事</dd></div>
+          <div><dt>意向岗位</dt><dd>AI 应用工程师 / AI 产品经理</dd></div>
+          <div><dt>所在城市</dt><dd>杭州（一周内可到岗）</dd></div>
+          <div><dt>核心栈</dt><dd>ComfyUI · Python · FastAPI · FFmpeg · Three.js</dd></div>
+          <div><dt>AI 编程</dt><dd>Cursor · Claude Code · Codex · Trae</dd></div>
+          <div><dt>交叉兴趣</dt><dd>电子音乐编曲 (DAW) · 长篇叙事写作</dd></div>
         </dl>
       </div>
 
@@ -371,17 +418,16 @@
   </section>
 </main>
 
-<!-- ================= CONTACT / FOOTER ================= -->
+<!-- ================= CONTACT / FOOTER & COLOPHON ================= -->
 <footer class="footer" id="contact">
-  <img class="sec-sky sec-sky--ct" src="/media/sky-contact.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1000" height="1786" />
   <div class="wrap">
     <div class="label">
       <span class="label__no">05</span>
-      <span class="label__txt">联系 / CONTACT</span>
+      <span class="label__txt">[ CONTACT / 联系合作 ]</span>
     </div>
 
     <a class="footer__cta" data-magnetic="0.05" href="mailto:15666835265@163.com" data-cursor="写信">
-      <span class="footer__cta-txt">一起出片</span>
+      <span class="footer__cta-txt">联系合作</span>
       <span class="footer__cta-arrow">↗</span>
     </a>
 
@@ -399,40 +445,106 @@
         <a href="tel:+8613371292462">133 7129 2462</a>
       </div>
       <div>
-        <p class="footer__k">ELSEWHERE</p>
-        <a href="https://github.com/ninepoin4" target="_blank" rel="noopener">GitHub</a>
+        <p class="footer__k">LINKS</p>
+        <a href="https://github.com/ninepoin4" target="_blank" rel="noopener">GitHub / ninepoin4</a>
         <a href="https://ninepoints.top" target="_blank" rel="noopener">ninepoints.top</a>
+      </div>
+    </div>
+
+    <!-- Interactive Colophon featuring the two-link IK Pelican Cyclist easter egg -->
+    <div class="colophon" id="colophon">
+      <div class="colophon__track">
+        <div class="colophon__rig" id="pelicanRig">
+          <svg class="pelican" viewBox="0 0 470 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="两段式 IK 鹈鹕单车彩蛋">
+            <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <g class="pelican__far" stroke-opacity=".38">
+                <path id="crankFar" d="M210 182L203 162" stroke="currentColor" stroke-width="2.2" />
+                <path id="legFar" d="M205.5 106L245 129L203 162.2" stroke="currentColor" stroke-width="6.4" />
+                <path id="footFar" d="M203 162.2l9 2M203 162.2l8 4.5M203 162.2l4.5 5.5" stroke="currentColor" stroke-width="1.9" />
+                <path id="pedalFar" d="M197 163.7h12" stroke="currentColor" stroke-width="2.6" />
+              </g>
+              <g class="pelican__wheel">
+                <circle cx="116" cy="184" r="52" stroke-width="2.4" />
+                <circle cx="116" cy="184" r="45" stroke-width="1" stroke-opacity=".28" />
+                <path d="M64 184H168M116 132V236M79.2 147.2L152.8 220.8M152.8 147.2L79.2 220.8" stroke-width="1.2" stroke-opacity=".4" />
+                <circle cx="116" cy="184" r="4" fill="#e2452a" stroke="none" />
+              </g>
+              <g class="pelican__wheel">
+                <circle cx="328" cy="184" r="52" stroke-width="2.4" />
+                <circle cx="328" cy="184" r="45" stroke-width="1" stroke-opacity=".28" />
+                <path d="M276 184H380M328 132V236M291.2 147.2L364.8 220.8M364.8 147.2L291.2 220.8" stroke-width="1.2" stroke-opacity=".4" />
+                <circle cx="328" cy="184" r="4" fill="#e2452a" stroke="none" />
+              </g>
+              <g stroke-width="2.6" stroke-opacity=".9">
+                <path d="M210 182L116 184" />
+                <path d="M210 182L172 110" />
+                <path d="M172 110L116 184" />
+                <path d="M210 182L284 124" />
+                <path d="M172 110L288 104" />
+                <path d="M288 104L284 124" />
+                <path d="M284 124L328 184" />
+                <path d="M288 104L297 91" />
+                <path d="M292 91H316" stroke-width="3.4" />
+              </g>
+              <g transform="translate(170 106) rotate(-3)">
+                <rect x="-20" y="-4.5" width="40" height="9" rx="4.5" fill="currentColor" stroke="none" />
+              </g>
+            </g>
+            <g class="pelican__bird">
+              <path d="M166 96C148 92 134 88 126 90C134 102 150 108 166 104Z" fill="currentColor" />
+              <ellipse cx="206" cy="88" rx="46" ry="30" fill="currentColor" transform="rotate(-8 206 88)" />
+              <path d="M234 70C250 64 248 46 260 38" stroke="currentColor" stroke-width="19" stroke-linecap="round" />
+              <ellipse cx="265" cy="36" rx="15" ry="13.6" fill="currentColor" transform="rotate(-16 265 36)" />
+              <path d="M280 40L353 43C342 78 302 84 280 48Z" fill="#e2452a" />
+              <path d="M277 27.5L352 34.5L350 40L277 38.2Z" fill="#cfc5b4" />
+              <circle cx="273" cy="30" r="2.6" fill="#08090b" />
+              <path d="M178 76C198 66 226 74 238 92C226 102 194 104 178 94Z" fill="#b8b0a1" />
+              <path d="M232 74C258 74 282 82 301 89L298 96C278 94 252 92 230 90Z" fill="currentColor" />
+            </g>
+            <path id="crankNear" d="M210 182L216.9 202" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            <path id="legNear" d="M204 108L225.5 148.7L216.9 202" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+            <path id="footNear" d="M216.9 202l10 2M216.9 202l9 5M216.9 202l5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path id="pedalNear" d="M210.9 203.5h12" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+      <div class="colophon__bar">
+        <span>[ COLOPHON · TWO-LINK IK PELICAN SIGNATURE ]</span>
+        <button type="button" class="colophon__btn" id="pelicanBtn">RIDE ACROSS [+]</button>
       </div>
     </div>
 
     <div class="footer__bottom">
       <span>© 2026 周连旭 · ZHOU LIANXU</span>
-      <span class="footer__built">BUILT WITH THREE.JS + BLENDER</span>
+      <span class="footer__built">VITE · THREE.JS PHYSICAL STAGE · CSS HOUDINI @PROPERTY</span>
       <button class="footer__top" id="toTop" type="button">BACK TO TOP ↑</button>
     </div>
   </div>
 </footer>
 
-<!-- ================= PLAYER ================= -->
-<div class="player" id="player" role="dialog" aria-modal="true" aria-hidden="true" aria-label="影像播放">
+<!-- ================= CINEMA PLAYER MODAL ================= -->
+<div class="player" id="player" role="dialog" aria-modal="true" aria-hidden="true" aria-label="影像播放器">
   <div class="player__bg"></div>
   <div class="player__body">
     <div class="player__stage">
       <video id="playerVideo" playsinline preload="none"></video>
       <div class="player__bar"><i id="playerBar"></i></div>
-      <button class="player__toggle" id="playerToggle" type="button">⏸</button>
+      <button class="player__toggle" id="playerToggle" type="button" aria-label="播放/暂停">⏸</button>
     </div>
     <aside class="player__meta">
-      <p class="player__idx" id="playerIdx">01 / 08</p>
-      <h3 class="player__title" id="playerTitle">静观</h3>
-      <p class="player__en" id="playerEn">STILLNESS</p>
+      <p class="player__idx" id="playerIdx">01 / 04</p>
+      <h3 class="player__title" id="playerTitle">珠光</h3>
+      <p class="player__en" id="playerEn">SPECULAR LOCK · 20s</p>
       <p class="player__desc" id="playerDesc"></p>
       <dl class="player__dl">
-        <div><dt>类别</dt><dd id="playerCat"></dd></div>
+        <div><dt>分类</dt><dd id="playerCat"></dd></div>
         <div><dt>时长</dt><dd id="playerDur"></dd></div>
         <div><dt>年份</dt><dd id="playerYear"></dd></div>
       </dl>
-      <p class="player__note">由自建工作流生成 · 成片节选</p>
+      <div class="player__nav">
+        <button type="button" id="playerPrev">[ ← 上一条 ]</button>
+        <button type="button" id="playerNext">[ 下一条 → ]</button>
+      </div>
     </aside>
   </div>
   <button class="player__close" id="playerClose" type="button">关闭 <span>ESC</span></button>
