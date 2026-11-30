@@ -1,6 +1,15 @@
 import Lenis from 'lenis';
-import { WORKS, FILMS, SYSTEMS, LAB, STATS, CV } from './data.js';
-import { createHeroField } from './scene.js';
+import {
+  WORKS,
+  FILMS,
+  WORKBENCH_ZONES,
+  SIM_CASES,
+  SYSTEMS,
+  LAB,
+  STATS,
+  CV,
+} from './data.js';
+import { createStage } from './scene.js';
 
 const BASE = import.meta.env.BASE_URL;
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -13,14 +22,14 @@ const fmtDur = (s) => `${pad2(Math.floor(s / 60))}:${pad2(Math.round(s % 60))}`;
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /* ------------------------------------------------------------
-   smooth scroll
+   smooth scroll (Lenis)
    ------------------------------------------------------------ */
 let lenis = null;
 if (!REDUCED) {
   lenis = new Lenis({
-    lerp: 0.092,
+    lerp: 0.095,
     wheelMultiplier: 1,
-    touchMultiplier: 1.5,
+    touchMultiplier: 1.4,
     smoothWheel: true,
   });
   const raf = (time) => {
@@ -30,10 +39,8 @@ if (!REDUCED) {
   requestAnimationFrame(raf);
 }
 
-window.__lenis = lenis;
-
 const scrollTo = (target, offset = 0) => {
-  if (lenis) lenis.scrollTo(target, { offset, duration: 1.5 });
+  if (lenis) lenis.scrollTo(target, { offset, duration: 1.35 });
   else {
     const el = typeof target === 'string' ? $(target) : target;
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: 'smooth' });
@@ -41,142 +48,37 @@ const scrollTo = (target, offset = 0) => {
 };
 
 /* ------------------------------------------------------------
-   loader
+   fast non-blocking entry curtain
    ------------------------------------------------------------ */
 let booted = false;
-
-/* pelican legs: two-link IK on the crank */
-const pedal = (() => {
-  const BB = [210, 182];
-  const CR = 21;
-  const HIP = [204, 108];
-  const HIP_F = [205.5, 106];
-  const L1 = 46;
-  const L2 = 54;
-  const el = {
-    legN: $('#legNear'),
-    crankN: $('#crankNear'),
-    pedalN: $('#pedalNear'),
-    footN: $('#footNear'),
-    legF: $('#legFar'),
-    crankF: $('#crankFar'),
-    pedalF: $('#pedalFar'),
-    footF: $('#footFar'),
-  };
-  const ik = (hip, fx, fy) => {
-    const dx = fx - hip[0];
-    const dy = fy - hip[1];
-    const d = Math.hypot(dx, dy) || 1;
-    const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
-    const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
-    const ux = dx / d;
-    const uy = dy / d;
-    return [hip[0] + a * ux + h * uy, hip[1] + a * uy - h * ux];
-  };
-  const pose = (ph, off, leg, crank, ped, foot, hip) => {
-    const th = ph + off;
-    const fx = BB[0] + Math.cos(th) * CR;
-    const fy = BB[1] + Math.sin(th) * CR;
-    const k = ik(hip, fx, fy);
-    const p = `${fx.toFixed(1)} ${fy.toFixed(1)}`;
-    leg.setAttribute('d', `M${hip[0]} ${hip[1]}L${k[0].toFixed(1)} ${k[1].toFixed(1)}L${p}`);
-    crank.setAttribute('d', `M${BB[0]} ${BB[1]}L${p}`);
-    ped.setAttribute('d', `M${(fx - 6).toFixed(1)} ${(fy + 1.5).toFixed(1)}h12`);
-    if (foot) foot.setAttribute('d', `M${p}l10 2M${p}l9 5M${p}l5 6`);
-  };
-  let raf = 0;
-  let last = 0;
-  let ph = 0;
-  return {
-    start() {
-      if (raf || !el.legN || REDUCED) return;
-      last = performance.now();
-      const loop = (now) => {
-        const dt = Math.min(64, now - last);
-        last = now;
-        ph += (dt / 1100) * Math.PI * 2;
-        pose(ph, 0, el.legN, el.crankN, el.pedalN, el.footN, HIP);
-        if (el.legF) pose(ph, Math.PI, el.legF, el.crankF, el.pedalF, el.footF, HIP_F);
-        raf = requestAnimationFrame(loop);
-      };
-      raf = requestAnimationFrame(loop);
-    },
-    stop() {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    },
-  };
-})();
-
-const boot = () => {
+const finishBoot = () => {
   if (booted) return;
   booted = true;
-  const pct = $('#loaderPct');
-  const DUR = REDUCED ? 500 : 2700;
-  const start = performance.now();
-
-  document.body.classList.add('boot');
-  pedal.start();
-
-  const tick = (now) => {
-    const t = Math.min(1, (now - start) / DUR);
-    if (pct) pct.textContent = pad2(Math.round(t * 100));
-    if (t < 1) requestAnimationFrame(tick);
-    else {
-      pedal.stop();
-      document.body.classList.add('is-loaded');
-      cycleWord.start();
-      setTimeout(() => { $('#loader').style.display = 'none'; }, 1500);
-    }
-  };
-  requestAnimationFrame(tick);
+  const bar = $('#curtainBar');
+  const pct = $('#curtainPct');
+  if (bar) bar.style.transform = 'scaleX(1)';
+  if (pct) pct.textContent = '100';
+  requestAnimationFrame(() => {
+    document.body.classList.add('is-loaded');
+    setTimeout(() => {
+      const c = $('#curtain');
+      if (c) c.style.display = 'none';
+    }, 850);
+  });
 };
 
-/* ------------------------------------------------------------
-   hero word cycle
-   ------------------------------------------------------------ */
-const cycleWord = (() => {
-  const cell = $('.hero__cycle');
-  const stack = cell && cell.querySelector('.hero__cycle-in');
-  if (!cell || !stack || REDUCED) return { start() {} };
-  const items = stack.children.length;
-  let i = 0;
-  let visible = true;
-
-  const paint = (n, animate) => {
-    if (!animate) {
-      stack.style.transition = 'none';
-      stack.style.setProperty('--cyc', n);
-      void stack.offsetHeight;
-      stack.style.transition = '';
-    } else {
-      stack.style.setProperty('--cyc', n);
-    }
-  };
-
-  const tick = () => {
-    if (!visible) return;
-    i += 1;
-    if (i >= items - 1) {
-      paint(items - 1, true);
-      setTimeout(() => { i = 0; paint(0, false); }, 640);
-    } else {
-      paint(i, true);
-    }
-  };
-
-  return {
-    start() {
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cell);
-      }
-      setTimeout(() => { setInterval(tick, 2000); }, 1100);
-    },
-  };
-})();
+const bar = $('#curtainBar');
+const pct = $('#curtainPct');
+if (bar) bar.style.transform = 'scaleX(0.65)';
+if (pct) pct.textContent = '65';
+Promise.race([
+  document.fonts ? document.fonts.ready : Promise.resolve(),
+  new Promise((r) => setTimeout(r, 380)),
+]).then(finishBoot);
+setTimeout(finishBoot, 450);
 
 /* ------------------------------------------------------------
-   text splitting
+   text splitting for scroll-reveal headlines
    ------------------------------------------------------------ */
 function splitChars(el) {
   if (!el || el.dataset.split === '1') return;
@@ -195,7 +97,7 @@ function splitChars(el) {
           const inner = document.createElement('i');
           inner.textContent = ch;
           inner.style.setProperty('--d', `${state.delay.toFixed(3)}s`);
-          state.delay += 0.022;
+          state.delay += 0.014;
           wrap.appendChild(inner);
           frag.appendChild(wrap);
         });
@@ -209,41 +111,232 @@ function splitChars(el) {
 }
 
 /* ------------------------------------------------------------
-   render: works
+   WebGL persistent stage + HUD toggles (Loupe + Surface Mode)
+   ------------------------------------------------------------ */
+const stage = createStage($('#gl'), { reduced: REDUCED });
+
+let loupeOn = false;
+const loupeBtn = $('#loupeToggle');
+const loupeState = $('#loupeState');
+const toggleLoupe = (force) => {
+  loupeOn = typeof force === 'boolean' ? force : !loupeOn;
+  if (loupeBtn) loupeBtn.setAttribute('aria-pressed', String(loupeOn));
+  if (loupeState) loupeState.textContent = loupeOn ? '[ON]' : '[+]';
+  document.body.classList.toggle('is-loupe', loupeOn);
+  if (stage) stage.setLoupe(loupeOn);
+};
+loupeBtn?.addEventListener('click', () => toggleLoupe());
+window.addEventListener('keydown', (e) => {
+  if ((e.key === 'm' || e.key === 'M') && !e.target.closest('input, textarea')) {
+    toggleLoupe();
+  }
+});
+
+let manualPaper = null; // null = scroll-driven, true = paper, false = ink
+const themeBtn = $('#themeToggle');
+themeBtn?.addEventListener('click', () => {
+  if (manualPaper === null) manualPaper = true;
+  else if (manualPaper === true) manualPaper = false;
+  else manualPaper = null;
+  updateScrollChoreography();
+});
+
+/* ------------------------------------------------------------
+   render: 01 Selected Reels + 3D Slate VideoTexture binding
    ------------------------------------------------------------ */
 const workList = $('#workList');
+const slateVideo = document.createElement('video');
+slateVideo.muted = true;
+slateVideo.loop = true;
+slateVideo.playsInline = true;
+slateVideo.crossOrigin = 'anonymous';
+slateVideo.preload = 'auto';
+
+// Touch/mobile fallback floating preview
+const peek = document.createElement('div');
+peek.className = 'peek';
+peek.innerHTML = '<video muted loop playsinline preload="none"></video>';
+document.body.appendChild(peek);
+const peekVideo = peek.querySelector('video');
+
+let activeWorkIndex = 0;
+const setActiveFilm = (index, playVideo = true) => {
+  const w = WORKS[index];
+  if (!w) return;
+  activeWorkIndex = index;
+  $$('.work__row').forEach((r, idx) => r.classList.toggle('is-active', idx === index));
+  const poster = `${BASE}media/poster/${w.slug}.jpg`;
+  const loopSrc = `${BASE}media/loop/${w.slug}.mp4`;
+  if (stage) {
+    stage.setAccent(w.accent || '#e2452a');
+    if (playVideo && slateVideo.dataset.slug !== w.slug) {
+      slateVideo.dataset.slug = w.slug;
+      slateVideo.src = loopSrc;
+      slateVideo.play().catch(() => {});
+    }
+    stage.setSlateMedia(poster, playVideo ? slateVideo : null);
+  }
+};
+
 WORKS.forEach((w, i) => {
   const li = document.createElement('li');
   li.className = 'work';
   li.innerHTML = `
-    <a class="work__row" href="${BASE}media/player/${w.slug}.mp4" data-i="${i}" data-cursor="播放">
+    <a class="work__row${i === 0 ? ' is-active' : ''}" href="${BASE}media/player/${w.slug}.mp4" data-i="${i}" data-cursor="播放">
       <span class="work__no">${pad2(i + 1)}</span>
-      <span class="work__title">${w.title}<em>${w.en}</em></span>
+      <span class="work__main">
+        <span class="work__title">${w.title}<em>${w.spec}</em></span>
+        <span class="work__sub">${w.desc}</span>
+      </span>
       <span class="work__cat">${w.cat}</span>
       <span class="work__len">${fmtDur(w.dur)}</span>
       <span class="work__arrow">↗</span>
     </a>`;
-  li.style.setProperty('--i', i);
   workList.appendChild(li);
 });
 
+// Preload all 4 featured posters into GPU texture cache and bind first poster
+if (stage) {
+  stage.preloadPosters(WORKS.map((w) => `${BASE}media/poster/${w.slug}.jpg`));
+}
+setActiveFilm(0, false);
+
+if (FINE) {
+  $$('.work__row').forEach((row) => {
+    const idx = Number(row.dataset.i);
+    row.addEventListener('pointerenter', () => {
+      setActiveFilm(idx, true);
+      if (window.innerWidth < 960) {
+        const w = WORKS[idx];
+        peekVideo.src = `${BASE}media/loop/${w.slug}.mp4`;
+        peekVideo.play().catch(() => {});
+        peek.classList.add('is-on');
+      }
+    });
+    row.addEventListener('pointerleave', () => {
+      peek.classList.remove('is-on');
+      peekVideo.pause();
+    });
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!peek.classList.contains('is-on')) return;
+    const x = Math.min(window.innerWidth - 130, Math.max(130, e.clientX + 200));
+    const y = Math.min(window.innerHeight - 200, Math.max(200, e.clientY));
+    peek.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+  }, { passive: true });
+}
+
 /* ------------------------------------------------------------
-   render: archive marquee
+   render: 01 Archive Strip + Category Filters
    ------------------------------------------------------------ */
 const reelTrack = $('#reelTrack');
 if (reelTrack) {
   const items = Object.entries(FILMS);
-  const make = (slug, i) => `
-    <a class="reel__item" href="${BASE}media/player/${slug}.mp4" data-slug="${slug}" data-cursor="看">
-      <img src="${BASE}media/poster/${slug}.jpg" alt="${FILMS[slug].title}" loading="lazy" decoding="async" />
-      <span><b>${pad2((i % items.length) + 1)}</b><b>${FILMS[slug].title}</b></span>
-    </a>`;
-  reelTrack.innerHTML = items.map(([s], i) => make(s, i)).join('') + items.map(([s], i) => make(s, i)).join('');
+  reelTrack.innerHTML = items.map(([slug, info], i) => `
+    <a class="reel__item" href="${BASE}media/player/${slug}.mp4" data-slug="${slug}" data-group="${info.group}" data-cursor="播放">
+      <div class="reel__poster">
+        <img src="${BASE}media/poster/${slug}.jpg" alt="${info.title}" loading="lazy" decoding="async" />
+        <span class="reel__tag">${info.groupLabel}</span>
+      </div>
+      <div class="reel__meta">
+        <span>${pad2(i + 1)} · <b>${info.title}</b></span>
+        <span>${info.spec.split('·').pop()?.trim() || ''}</span>
+      </div>
+    </a>
+  `).join('');
 }
 
+const reelFilters = $('#reelFilters');
+reelFilters?.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-filter]');
+  if (!btn) return;
+  const f = btn.dataset.filter;
+  $$('button', reelFilters).forEach((b) => b.classList.toggle('is-active', b === btn));
+  $$('.reel__item').forEach((item) => {
+    const show = f === 'all' || item.dataset.group === f;
+    item.classList.toggle('is-hidden', !show);
+  });
+});
+
 /* ------------------------------------------------------------
-   workflow film — custom play button, native controls after start
+   render: 02 Interactive Simulator + Workbench 4-Zone Inspector
    ------------------------------------------------------------ */
+const simTabs = $('#simTabs');
+const simVideo = $('#simVideo');
+const simOverlay = $('#simOverlay');
+const simLayerToggle = $('#simLayerToggle');
+let currentSim = 0;
+let simLayerOn = true;
+
+const renderSim = (idx) => {
+  currentSim = idx;
+  const c = SIM_CASES[idx];
+  if (!c) return;
+  $$('button', simTabs).forEach((b, i) => b.classList.toggle('is-active', i === idx));
+  $('#simInput').textContent = c.inputNote;
+  $('#simCopy').textContent = c.copyDraft;
+  $('#simBadge').textContent = c.styleTag;
+  $('#simLayerNote').textContent = simLayerOn ? c.postNote : c.rawNote;
+  $('#simJson').textContent = c.jsonSnippet;
+  if (simOverlay) simOverlay.classList.toggle('is-off', !simLayerOn);
+
+  const src = `${BASE}media/loop/${c.slug}.mp4`;
+  if (simVideo && simVideo.dataset.slug !== c.slug) {
+    simVideo.dataset.slug = c.slug;
+    simVideo.poster = `${BASE}media/poster/${c.slug}.jpg`;
+    simVideo.src = src;
+    simVideo.play().catch(() => {});
+  }
+};
+
+if (simTabs) {
+  simTabs.innerHTML = SIM_CASES.map((c, i) => `
+    <button type="button" class="${i === 0 ? 'is-active' : ''}" data-idx="${i}">${c.label}</button>
+  `).join('');
+  simTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-idx]');
+    if (btn) renderSim(Number(btn.dataset.idx));
+  });
+  simLayerToggle?.addEventListener('click', () => {
+    simLayerOn = !simLayerOn;
+    simLayerToggle.setAttribute('aria-pressed', String(simLayerOn));
+    simLayerToggle.textContent = simLayerOn ? '后期包装层: ON' : '后期包装层: OFF';
+    renderSim(currentSim);
+  });
+  renderSim(0);
+}
+
+// Workbench 4-zone inspector
+const selectZone = (id) => {
+  const z = WORKBENCH_ZONES[id];
+  if (!z) return;
+  $$('.flow__zone').forEach((btn) => btn.classList.toggle('is-on', btn.dataset.zone === id));
+  $('#insCode').textContent = z.code;
+  $('#insTitle').textContent = z.title;
+  $('#insSummary').textContent = z.summary;
+  $('#insDetail').textContent = z.detail;
+  $('#insSample').textContent = z.sample;
+};
+
+$$('.flow__zone').forEach((btn) => {
+  btn.addEventListener('click', () => selectZone(btn.dataset.zone));
+  btn.addEventListener('pointerenter', () => selectZone(btn.dataset.zone));
+});
+selectZone('01');
+
+// Ambient loop for the opening sample & handmade film player
+const peeks = $$('.flow__peek-v');
+if (peeks.length && !REDUCED) {
+  const peekIO = new IntersectionObserver((ents) => {
+    ents.forEach((e) => {
+      if (e.isIntersecting) e.target.play().catch(() => {});
+      else e.target.pause();
+    });
+  }, { threshold: 0.25 });
+  peeks.forEach((v) => peekIO.observe(v));
+}
+
 const filmVideo = $('.flow__video');
 const filmPlay = $('.flow__play');
 if (filmVideo && filmPlay) {
@@ -258,125 +351,68 @@ if (filmVideo && filmPlay) {
   });
 }
 
-/* the one film that opens the section — loops while in view */
-const peeks = $$('.flow__peek-v');
-if (peeks.length && !REDUCED) {
-  const peekIO = new IntersectionObserver((ents) => {
-    ents.forEach((e) => {
-      const v = e.target;
-      if (e.isIntersecting) v.play().catch(() => {});
-      else v.pause();
-    });
-  }, { threshold: 0.25 });
-  peeks.forEach((v) => peekIO.observe(v));
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) peeks.forEach((v) => v.pause());
-  });
-}
-
 /* ------------------------------------------------------------
-   workbench hotspots — tap to reveal the panel's job
-   ------------------------------------------------------------ */
-const zones = $$('.flow__zone');
-if (zones.length) {
-  zones.forEach((z) => {
-    z.addEventListener('click', () => {
-      const on = z.classList.contains('is-on');
-      zones.forEach((o) => o.classList.remove('is-on'));
-      if (!on) z.classList.add('is-on');
-    });
-  });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.flow__zone')) zones.forEach((o) => o.classList.remove('is-on'));
-  });
-}
-
-/* ------------------------------------------------------------
-   render: systems
+   render: 03 Systems, Lab, Stats & 04 CV
    ------------------------------------------------------------ */
 const FIGURES = {
-  timeline: `
-    <svg viewBox="0 0 340 92" role="img" aria-label="时间线示意">
-      <text x="0" y="10" class="fig-text">TIMELINE / 24 FPS</text>
-      <line x1="0" y1="26" x2="340" y2="26" class="fig-dash" />
-      <g class="fig-slide">
-        <rect x="0" y="34" width="78" height="24" class="fig-fill" />
-        <rect x="86" y="34" width="52" height="24" class="fig-fill" />
-        <rect x="146" y="34" width="104" height="24" class="fig-fill" />
-        <rect x="258" y="34" width="58" height="24" class="fig-stroke" />
-        <rect x="146" y="34" width="2" height="24" class="fig-red" />
-        <rect x="238" y="34" width="2" height="24" class="fig-red" />
-      </g>
-      <path class="fig-stroke" d="M0 76v-6h8v6h7v-6h5v6h11v-6h6v6h9v-6h13v6h7v-6h5v6h10v-6h6v6h12v-6h8v6h9v-6h6v6h10v-6h7v6h8v-6h5v6h12v-6h9v6h7v-6h6v6h11v-6h8v6h9v-6h5v6h12v-6h7" />
-    </svg>`,
   frames: `
-    <svg viewBox="0 0 340 92" role="img" aria-label="图生视频示意">
-      <text x="0" y="10" class="fig-text">STILL → SEQUENCE</text>
-      <rect x="0" y="22" width="58" height="58" class="fig-fill" />
-      <rect x="0" y="22" width="58" height="58" class="fig-stroke" />
-      <path class="fig-stroke" d="M68 51h26" />
-      <path class="fig-stroke" d="M88 46l7 5-7 5" />
+    <svg viewBox="0 0 340 88" role="img" aria-label="图生视频与非破坏后期示意">
+      <text x="0" y="10" class="fig-text">INPUT → COPY GATE → FFMPEG COMPOSITE</text>
+      <rect x="0" y="22" width="54" height="54" class="fig-fill" />
+      <rect x="0" y="22" width="54" height="54" class="fig-stroke" />
+      <path class="fig-stroke" d="M64 49h24M82 44l7 5-7 5" />
       <g class="fig-slide">
-        <rect x="112" y="30" width="46" height="50" class="fig-dash" />
-        <rect x="166" y="26" width="46" height="54" class="fig-dash" />
-        <rect x="220" y="30" width="46" height="50" class="fig-dash" />
-        <rect x="274" y="26" width="46" height="54" class="fig-fill" />
-        <rect x="274" y="26" width="46" height="54" class="fig-stroke" />
+        <rect x="102" y="28" width="46" height="44" class="fig-dash" />
+        <rect x="156" y="24" width="46" height="52" class="fig-dash" />
+        <rect x="210" y="28" width="46" height="44" class="fig-dash" />
+        <rect x="264" y="24" width="46" height="52" class="fig-fill" />
+        <rect x="264" y="24" width="46" height="52" class="fig-stroke" />
       </g>
-      <circle cx="326" cy="16" r="3" class="fig-red" />
+      <circle cx="316" cy="18" r="3" class="fig-red" />
+    </svg>`,
+  timeline: `
+    <svg viewBox="0 0 340 88" role="img" aria-label="时间线批量合成示意">
+      <text x="0" y="10" class="fig-text">TIMELINE / 30 FPS BATCH</text>
+      <line x1="0" y1="24" x2="340" y2="24" class="fig-dash" />
+      <g class="fig-slide">
+        <rect x="0" y="32" width="76" height="22" class="fig-fill" />
+        <rect x="84" y="32" width="52" height="22" class="fig-fill" />
+        <rect x="144" y="32" width="102" height="22" class="fig-fill" />
+        <rect x="254" y="32" width="60" height="22" class="fig-stroke" />
+        <rect x="144" y="32" width="2" height="22" class="fig-red" />
+        <rect x="236" y="32" width="2" height="22" class="fig-red" />
+      </g>
+      <path class="fig-stroke" d="M0 74v-6h12v6h10v-6h16v6h12v-6h18v6h14v-6h12v6h18v-6h16v6h20v-6h14v6h18v-6h12v6h22v-6h16v6h18" />
     </svg>`,
   paper: `
-    <svg viewBox="0 0 340 92" role="img" aria-label="三方案成稿示意">
-      <text x="0" y="10" class="fig-text">3 PLANS / 1 MANUSCRIPT</text>
-      <rect x="0" y="24" width="36" height="18" class="fig-stroke" />
-      <rect x="0" y="48" width="36" height="18" class="fig-stroke" />
-      <rect x="0" y="72" width="36" height="18" class="fig-fill" />
-      <path class="fig-stroke" d="M44 33h16v12h14" />
-      <path class="fig-stroke" d="M44 57h30" />
-      <path class="fig-stroke" d="M44 81h16V69h14" />
-      <rect x="82" y="21" width="82" height="60" class="fig-stroke" />
-      <path class="fig-dash" d="M94 37h56M94 46h56M94 55h38M94 64h46" />
-      <rect x="182" y="28" width="56" height="30" class="fig-stroke" />
-      <path class="fig-dash" d="M182 41h56M212 28v30" />
-      <path class="fig-stroke" d="M258 78V40M258 78h60" />
-      <path class="fig-stroke" d="M266 70l9-11 9 6 9-17 10 7" />
-      <circle cx="303" cy="48" r="2.5" class="fig-red" />
-      <circle cx="270" cy="18" r="2.5" class="fig-red" />
-    </svg>`,
-  cut: `
-    <svg viewBox="0 0 340 92" role="img" aria-label="批量剪辑示意">
-      <text x="0" y="10" class="fig-text">BATCH / 42 CLIPS</text>
-      <g class="fig-slide">
-        <rect x="0" y="24" width="46" height="20" class="fig-fill" />
-        <rect x="52" y="24" width="30" height="20" class="fig-fill" />
-        <rect x="88" y="24" width="64" height="20" class="fig-fill" />
-        <rect x="158" y="24" width="38" height="20" class="fig-fill" />
-        <rect x="202" y="24" width="72" height="20" class="fig-fill" />
-        <rect x="280" y="24" width="50" height="20" class="fig-stroke" />
-        <line x1="88" y1="18" x2="88" y2="50" class="fig-stroke" />
-        <line x1="202" y1="18" x2="202" y2="50" class="fig-stroke" />
-        <line x1="280" y1="18" x2="280" y2="50" class="fig-stroke" />
-      </g>
-      <path class="fig-stroke" d="M0 68h340" stroke-dasharray="1 5" />
-      <text x="0" y="86" class="fig-text">AUTO / SILENCE / FILL</text>
-      <circle cx="300" cy="68" r="3" class="fig-red" />
+    <svg viewBox="0 0 340 88" role="img" aria-label="三方案先审成稿示意">
+      <text x="0" y="10" class="fig-text">3 PLANS / BOUND CITATIONS</text>
+      <rect x="0" y="22" width="36" height="16" class="fig-stroke" />
+      <rect x="0" y="44" width="36" height="16" class="fig-stroke" />
+      <rect x="0" y="66" width="36" height="16" class="fig-fill" />
+      <path class="fig-stroke" d="M44 30h16v12h14M44 52h30M44 74h16V62h14" />
+      <rect x="82" y="20" width="84" height="58" class="fig-stroke" />
+      <path class="fig-dash" d="M94 35h58M94 44h58M94 53h40M94 62h48" />
+      <rect x="184" y="26" width="56" height="28" class="fig-stroke" />
+      <path class="fig-dash" d="M184 39h56M214 26v28" />
+      <path class="fig-stroke" d="M262 74V38M262 74h62M270 66l9-11 9 6 9-17 10 7" />
+      <circle cx="307" cy="44" r="2.5" class="fig-red" />
     </svg>`,
   nodes: `
-    <svg viewBox="0 0 340 92" role="img" aria-label="节点图示意">
-      <text x="0" y="10" class="fig-text">NODE GRAPH / PRESETS</text>
-      <path class="fig-dash" d="M38 52H92M132 52h34M206 52h34M280 52h26" />
-      <rect x="6" y="38" width="32" height="28" class="fig-fill" />
-      <rect x="6" y="38" width="32" height="28" class="fig-stroke" />
-      <rect x="92" y="38" width="40" height="28" class="fig-fill" />
-      <rect x="92" y="38" width="40" height="28" class="fig-stroke" />
-      <rect x="166" y="38" width="40" height="28" class="fig-fill" />
-      <rect x="166" y="38" width="40" height="28" class="fig-stroke" />
-      <rect x="240" y="30" width="40" height="44" class="fig-stroke" />
-      <rect x="306" y="38" width="28" height="28" class="fig-fill" />
-      <circle cx="22" cy="38" r="2.5" class="fig-red" />
-      <circle cx="112" cy="38" r="2.5" class="fig-red" />
-      <circle cx="186" cy="38" r="2.5" class="fig-red" />
-      <circle cx="260" cy="30" r="2.5" class="fig-red" />
+    <svg viewBox="0 0 340 88" role="img" aria-label="ComfyUI 节点封装示意">
+      <text x="0" y="10" class="fig-text">COMFYUI GRAPH → WEBUI FORM</text>
+      <path class="fig-dash" d="M38 48H92M132 48h34M206 48h34M280 48h26" />
+      <rect x="6" y="34" width="32" height="28" class="fig-fill" />
+      <rect x="6" y="34" width="32" height="28" class="fig-stroke" />
+      <rect x="92" y="34" width="40" height="28" class="fig-fill" />
+      <rect x="92" y="34" width="40" height="28" class="fig-stroke" />
+      <rect x="166" y="34" width="40" height="28" class="fig-fill" />
+      <rect x="166" y="34" width="40" height="28" class="fig-stroke" />
+      <rect x="240" y="26" width="40" height="44" class="fig-stroke" />
+      <rect x="306" y="34" width="28" height="28" class="fig-fill" />
+      <circle cx="22" cy="34" r="2.5" class="fig-red" />
+      <circle cx="112" cy="34" r="2.5" class="fig-red" />
+      <circle cx="186" cy="34" r="2.5" class="fig-red" />
     </svg>`,
 };
 
@@ -390,10 +426,18 @@ SYSTEMS.forEach((s) => {
       <span class="sys-card__en">${s.en}</span>
     </div>
     <h3 class="sys-card__name">${s.name}</h3>
-    ${s.main ? '<a class="sys-card__link" href="#flow">MAIN WORK · 见 02 工作流 ↗</a>' : ''}
     <p class="sys-card__desc">${s.desc}</p>
+    <button type="button" class="sys-card__note-btn" aria-expanded="false">[ 架构要点 + ]</button>
+    <div class="sys-card__note">${s.archNote}</div>
     <div class="sys-card__fig">${FIGURES[s.fig] || ''}</div>
     <div class="sys-card__tags">${s.tags.map((t) => `<span>${t}</span>`).join('')}</div>`;
+  const btn = el.querySelector('.sys-card__note-btn');
+  const note = el.querySelector('.sys-card__note');
+  btn.addEventListener('click', () => {
+    const open = note.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? '[ 收起架构要点 - ]' : '[ 架构要点 + ]';
+  });
   sysGrid.appendChild(el);
 });
 
@@ -425,47 +469,27 @@ CV.forEach(([date, org, role, note]) => {
 });
 
 /* ------------------------------------------------------------
-   clock
+   clock (Hangzhou / Asia/Shanghai CST)
    ------------------------------------------------------------ */
-const clock = $('#clock');
+const clockEl = $('#clock');
 const tickClock = () => {
   const now = new Date();
   const t = now.toLocaleTimeString('en-GB', {
-    timeZone: 'Asia/Hong_Kong', hour: '2-digit', minute: '2-digit', hour12: false,
+    timeZone: 'Asia/Shanghai',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
   });
-  if (clock) clock.textContent = `${t} HKT`;
+  if (clockEl) clockEl.textContent = `${t} CST`;
 };
 tickClock();
 setInterval(tickClock, 20000);
 
 /* ------------------------------------------------------------
-   hero scene + beam
-   ------------------------------------------------------------ */
-if (REDUCED) {
-  const v = $('#heroFilm');
-  if (v) { v.pause(); v.removeAttribute('autoplay'); }
-}
-
-const heroCanvas = $('#gl');
-if (heroCanvas) {
-  createHeroField(heroCanvas, { reduced: REDUCED });
-  const hero = $('.hero');
-  const beam = $('#beam');
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * 100;
-    const y = ((e.clientY - r.top) / r.height) * 100;
-    beam.style.setProperty('--bx', `${x}%`);
-    beam.style.setProperty('--by', `${y}%`);
-  });
-}
-
-
-/* ------------------------------------------------------------
-   cursor
+   custom cursor & magnetic buttons
    ------------------------------------------------------------ */
 const cursor = $('#cursor');
-const label = $('#cursorLabel');
+const cursorLabel = $('#cursorLabel');
 if (cursor && FINE) {
   let mx = window.innerWidth / 2;
   let my = window.innerHeight / 2;
@@ -480,75 +504,70 @@ if (cursor && FINE) {
       visible = true;
       cursor.classList.add('is-on');
     }
-  });
+  }, { passive: true });
 
-  const hoverables = () => $$('a, button, [data-cursor], .work__row');
   document.addEventListener('pointerover', (e) => {
     const el = e.target.closest('a, button, [data-cursor]');
     if (el) {
       cursor.classList.add('is-hover');
-      const text = el.dataset.cursor || (el.tagName === 'BUTTON' ? '点击' : '查看');
-      label.textContent = text;
+      cursorLabel.textContent = el.dataset.cursor || (el.tagName === 'BUTTON' ? 'CLICK' : 'VIEW');
     }
   });
   document.addEventListener('pointerout', (e) => {
     if (e.target.closest('a, button, [data-cursor]')) {
       cursor.classList.remove('is-hover');
-      label.textContent = '';
+      cursorLabel.textContent = '';
     }
   });
 
   const loop = () => {
-    cx = lerp(cx, mx, 0.18);
-    cy = lerp(cy, my, 0.18);
+    cx = lerp(cx, mx, 0.2);
+    cy = lerp(cy, my, 0.2);
     cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  hoverables();
 }
 
+$$('[data-magnetic]').forEach((el) => {
+  const s = Number(el.dataset.magnetic) || 0.1;
+  el.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width / 2;
+    const y = e.clientY - r.top - r.height / 2;
+    el.style.transform = `translate3d(${x * s}px, ${y * s * 1.3}px, 0)`;
+  });
+  el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+});
+
 /* ------------------------------------------------------------
-   reveal on scroll
+   scroll reveal + count-up
    ------------------------------------------------------------ */
-const revealTargets = $$('[data-reveal], .split-word, .rule, .sec-head, .work, .sys-card, .stat, .cv li');
 const io = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
     entry.target.classList.add('is-in');
     io.unobserve(entry.target);
   });
-}, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+}, { rootMargin: '0px 0px -2% 0px', threshold: 0.01 });
 
-const splitEls = $$('.statement__text, .about__big');
-splitEls.forEach((el) => {
+$$('.statement__text, .about__big').forEach((el) => {
   splitChars(el);
   io.observe(el);
 });
-$$('.sec-head, .work, .sys-card, .stat, .cv li, .graph, .reel, .about__portrait, .flow__claim, .flow__shot, .flow__step, .flow__style, .flow__spec').forEach((el) => {
+$$('.sec-head, .work__row, .sys-card, .stat, .cv li, .about__portrait, .flow__step').forEach((el) => {
   el.setAttribute('data-reveal', '');
   io.observe(el);
 });
 
-/* graph activation */
-const graph = $('#graph');
-if (graph) {
-  const gio = new IntersectionObserver((ents) => {
-    ents.forEach((e) => { if (e.isIntersecting) { graph.classList.add('is-live'); gio.disconnect(); } });
-  }, { threshold: 0.4 });
-  gio.observe(graph);
-}
-
-/* stat count-up */
 const countIO = new IntersectionObserver((ents) => {
   ents.forEach((e) => {
     if (!e.isIntersecting) return;
     const el = e.target;
     const target = Number(el.dataset.count);
     const t0 = performance.now();
-    const dur = 1600;
     const step = (now) => {
-      const t = Math.min(1, (now - t0) / dur);
+      const t = Math.min(1, (now - t0) / 1400);
       const eased = 1 - Math.pow(1 - t, 4);
       el.textContent = Math.round(target * eased).toLocaleString('en-US');
       if (t < 1) requestAnimationFrame(step);
@@ -556,83 +575,77 @@ const countIO = new IntersectionObserver((ents) => {
     requestAnimationFrame(step);
     countIO.unobserve(el);
   });
-}, { threshold: 0.8 });
+}, { threshold: 0.7 });
 $$('[data-count]').forEach((el) => countIO.observe(el));
 
 /* ------------------------------------------------------------
-   nav + progress + edge states
+   continuous CSS Houdini @property choreography + 3D stage sync
    ------------------------------------------------------------ */
 const nav = $('#nav');
-const systemsSec = $('#systems');
 const progressBar = $('#progressBar');
-const scrollBar = () => {
-  const h = document.documentElement.scrollHeight - window.innerHeight;
-  const p = h > 0 ? Math.min(1, window.scrollY / h) : 0;
-  progressBar.style.transform = `scaleX(${p})`;
-  if (systemsSec && nav) {
-    const r = systemsSec.getBoundingClientRect();
-    nav.classList.toggle('is-light', r.top < 70 && r.bottom > 70);
-  }
-  nav?.classList.toggle('is-scrolled', window.scrollY > 60);
-};
-window.addEventListener('scroll', scrollBar, { passive: true });
-scrollBar();
+const workSec = $('#work');
+const systemsSec = $('#systems');
+const footerSec = $('#contact');
+let lastScrollY = 0;
 
-let lastY = 0;
-const navWatch = () => {
+function updateScrollChoreography() {
   const y = window.scrollY;
+  const vh = Math.max(1, window.innerHeight);
+  const docH = Math.max(1, document.documentElement.scrollHeight - vh);
+  const totalP = Math.min(1, Math.max(0, y / docH));
+  if (progressBar) progressBar.style.transform = `scaleX(${totalP})`;
+
+  // Nav visibility
   if (nav) {
-    if (y > 720 && y > lastY + 8) nav.classList.add('is-hidden');
-    else if (y < lastY - 0.5 || y < 320) nav.classList.remove('is-hidden');
+    nav.classList.toggle('is-scrolled', y > 48);
+    if (y > 680 && y > lastScrollY + 10) nav.classList.add('is-hidden');
+    else if (y < lastScrollY - 1 || y < 280) nav.classList.remove('is-hidden');
   }
-  lastY = y;
-};
-window.addEventListener('scroll', navWatch, { passive: true });
-document.addEventListener('pointermove', (e) => {
-  if (e.clientY < 96 && nav) nav.classList.remove('is-hidden');
-}, { passive: true });
+  lastScrollY = y;
 
-/* ------------------------------------------------------------
-   magnetic
-   ------------------------------------------------------------ */
-$$('[data-magnetic]').forEach((el) => {
-  const strength = Number(el.dataset.magnetic) || 0.08;
-  el.addEventListener('pointermove', (e) => {
-    const r = el.getBoundingClientRect();
-    const x = e.clientX - r.left - r.width / 2;
-    const y = e.clientY - r.top - r.height / 2;
-    el.style.transform = `translate3d(${x * strength}px, ${y * strength * 1.4}px, 0)`;
-  });
-  el.addEventListener('pointerleave', () => { el.style.transform = ''; });
-});
+  // Smooth paper-mix calculation for Section 03 Systems
+  let paperMix = 0;
+  if (manualPaper !== null) {
+    paperMix = manualPaper ? 1 : 0;
+  } else if (systemsSec) {
+    const r = systemsSec.getBoundingClientRect();
+    const enter = Math.min(1, Math.max(0, (vh * 0.78 - r.top) / (vh * 0.48)));
+    const exit = Math.min(1, Math.max(0, (r.bottom - vh * 0.25) / (vh * 0.45)));
+    paperMix = Math.min(enter, exit);
+  }
+  document.documentElement.style.setProperty('--paper-mix', paperMix.toFixed(3));
 
-/* ------------------------------------------------------------
-   hero parallax
-   ------------------------------------------------------------ */
-const heroEl = $('.hero');
-const heroFilm = $('#heroFilm');
-const heroTitle = $('.hero__title');
-let heroT = 0;
-let heroC = 0;
-if (heroEl && !REDUCED) {
-  const readHero = () => {
-    heroT = Math.min(1, Math.max(0, window.scrollY / window.innerHeight));
-  };
-  window.addEventListener('scroll', readHero, { passive: true });
-  readHero();
-  const heroLoop = () => {
-    heroC = lerp(heroC, heroT, 0.09);
-    if (heroFilm) {
-      heroFilm.style.transform = `translate3d(0, ${(heroC * 74).toFixed(2)}px, 0) scale(${(1.04 + heroC * 0.07).toFixed(4)})`;
-    }
-    if (heroTitle) {
-      heroTitle.style.transform = `translate3d(0, ${(-heroC * 46).toFixed(2)}px, 0)`;
-      heroTitle.style.opacity = String(Math.max(0, 1 - heroC * 1.25));
-    }
-    requestAnimationFrame(heroLoop);
-  };
-  requestAnimationFrame(heroLoop);
+  // Section 01 3D Film Slate presence (strictly scoped to #workList rows)
+  let filmProgress = 0;
+  if (workList) {
+    const wr = workList.getBoundingClientRect();
+    const inStart = Math.min(1, Math.max(0, (vh * 0.88 - wr.top) / (vh * 0.32)));
+    const outEnd = Math.min(1, Math.max(0, (wr.bottom - vh * 0.32) / (vh * 0.28)));
+    filmProgress = Math.min(inStart, outEnd);
+  }
+
+  let footerProgress = 0;
+  if (footerSec) {
+    const fr = footerSec.getBoundingClientRect();
+    footerProgress = Math.min(1, Math.max(0, (vh - fr.top) / (vh * 0.7)));
+  }
+
+  if (stage) {
+    stage.setScrollState({
+      heroProgress: Math.min(1, Math.max(0, y / (vh * 0.85))),
+      filmProgress,
+      paperMix,
+      footerProgress,
+    });
+  }
 }
+
+window.addEventListener('scroll', updateScrollChoreography, { passive: true });
+window.addEventListener('resize', updateScrollChoreography, { passive: true });
+document.addEventListener('pointermove', (e) => {
+  if (e.clientY < 88 && nav) nav.classList.remove('is-hidden');
+}, { passive: true });
+updateScrollChoreography();
 
 /* ------------------------------------------------------------
    anchors
@@ -650,63 +663,7 @@ $$('a[href^="#"]').forEach((a) => {
 $('#toTop')?.addEventListener('click', () => scrollTo(0, 0));
 
 /* ------------------------------------------------------------
-   floating preview
-   ------------------------------------------------------------ */
-const peek = document.createElement('div');
-peek.className = 'peek';
-peek.innerHTML = '<video muted loop playsinline preload="none"></video>';
-document.body.appendChild(peek);
-const peekVideo = peek.querySelector('video');
-
-if (FINE) {
-  let px = 0;
-  let py = 0;
-  let tx = 0;
-  let ty = 0;
-  let active = false;
-
-  const movePeek = () => {
-    px = lerp(px, tx, 0.16);
-    py = lerp(py, ty, 0.16);
-    peek.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%) scale(${active ? 1 : 0.94})`;
-    requestAnimationFrame(movePeek);
-  };
-  requestAnimationFrame(movePeek);
-
-  const attach = (row) => {
-    row.addEventListener('pointerenter', () => {
-      const slug = row.getAttribute('href').split('/').pop().replace('.mp4', '');
-      peekVideo.src = `${BASE}media/loop/${slug}.mp4`;
-      peekVideo.play().catch(() => {});
-      peek.classList.add('is-on');
-      active = true;
-    });
-    row.addEventListener('pointerleave', () => {
-      peek.classList.remove('is-on');
-      active = false;
-      setTimeout(() => { if (!active) { peekVideo.pause(); } }, 400);
-    });
-  };
-
-  $$('.work__row').forEach(attach);
-
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  window.addEventListener('pointermove', (e) => {
-    const halfW = 130;
-    const halfH = 215;
-    if (!active) { px = tx = e.clientX + 220; py = ty = e.clientY; return; }
-    let nx = e.clientX + Math.min(window.innerWidth * 0.21, 300);
-    if (nx > window.innerWidth - halfW - 18) nx = e.clientX - 300;
-    tx = clamp(nx, halfW + 18, window.innerWidth - halfW - 18);
-    ty = clamp(e.clientY, halfH + 14, window.innerHeight - halfH - 14);
-  });
-  // initial position off-screen
-  px = tx = window.innerWidth - 300;
-  py = ty = window.innerHeight / 2;
-}
-
-/* ------------------------------------------------------------
-   player
+   cinema player modal
    ------------------------------------------------------------ */
 const player = $('#player');
 const playerVideo = $('#playerVideo');
@@ -714,22 +671,22 @@ const playerBar = $('#playerBar');
 const playerToggle = $('#playerToggle');
 let current = 0;
 
-const fillPlayer = (w, idxLabel, durLabel) => {
+const fillPlayer = (item, idxLabel, durLabel) => {
   $('#playerIdx').textContent = idxLabel;
-  $('#playerTitle').textContent = w.title;
-  $('#playerEn').textContent = w.en;
-  $('#playerDesc').textContent = w.desc;
-  $('#playerCat').textContent = w.cat;
+  $('#playerTitle').textContent = item.title;
+  $('#playerEn').textContent = item.spec || '';
+  $('#playerDesc').textContent = item.desc || '';
+  $('#playerCat').textContent = item.cat || '';
   $('#playerDur').textContent = durLabel;
-  $('#playerYear').textContent = String(w.year);
-  playerVideo.src = `${BASE}media/player/${w.slug}.mp4`;
+  $('#playerYear').textContent = String(item.year || 2026);
+  playerVideo.src = `${BASE}media/player/${item.slug}.mp4`;
   playerVideo.load();
   player.classList.add('is-open');
   player.setAttribute('aria-hidden', 'false');
   document.body.classList.add('is-locked');
   if (lenis) lenis.stop();
   playerVideo.play().catch(() => {});
-  playerToggle.textContent = '⏸';
+  if (playerToggle) playerToggle.textContent = '⏸';
 };
 
 const openPlayer = (i) => {
@@ -744,12 +701,12 @@ const openArchive = (slug) => {
   if (!f) return;
   fillPlayer({
     title: f.title,
-    en: f.en,
-    cat: '影像档案',
+    spec: f.spec,
+    cat: f.groupLabel,
     year: 2026,
     slug,
-    desc: '同一套产线上长出来的一条片子。生成、剪辑、字幕、成片，全部跑在自己的工作流里。',
-  }, 'ARCHIVE', '—');
+    desc: f.note,
+  }, 'ARCHIVE', f.spec.split('·').pop()?.trim() || '—');
 };
 
 const closePlayer = () => {
@@ -758,7 +715,7 @@ const closePlayer = () => {
   document.body.classList.remove('is-locked');
   if (lenis) lenis.start();
   playerVideo.pause();
-  setTimeout(() => { playerVideo.removeAttribute('src'); playerVideo.load(); }, 450);
+  setTimeout(() => { playerVideo.removeAttribute('src'); playerVideo.load(); }, 400);
 };
 
 $$('.work__row').forEach((row) => {
@@ -778,18 +735,20 @@ $$('.reel__item').forEach((item) => {
   });
 });
 
-playerVideo.addEventListener('timeupdate', () => {
-  if (!playerVideo.duration) return;
+playerVideo?.addEventListener('timeupdate', () => {
+  if (!playerVideo.duration || !playerBar) return;
   playerBar.style.width = `${(playerVideo.currentTime / playerVideo.duration) * 100}%`;
 });
-playerVideo.addEventListener('play', () => { playerToggle.textContent = '⏸'; });
-playerVideo.addEventListener('pause', () => { playerToggle.textContent = '▶'; });
-playerToggle.addEventListener('click', () => {
+playerVideo?.addEventListener('play', () => { if (playerToggle) playerToggle.textContent = '⏸'; });
+playerVideo?.addEventListener('pause', () => { if (playerToggle) playerToggle.textContent = '▶'; });
+playerToggle?.addEventListener('click', () => {
   if (playerVideo.paused) playerVideo.play().catch(() => {});
   else playerVideo.pause();
 });
-$('#playerClose').addEventListener('click', closePlayer);
-player.addEventListener('click', (e) => {
+$('#playerPrev')?.addEventListener('click', () => openPlayer((current - 1 + WORKS.length) % WORKS.length));
+$('#playerNext')?.addEventListener('click', () => openPlayer((current + 1) % WORKS.length));
+$('#playerClose')?.addEventListener('click', closePlayer);
+player?.addEventListener('click', (e) => {
   if (e.target === player || e.target.classList.contains('player__bg')) closePlayer();
 });
 window.addEventListener('keydown', (e) => {
@@ -800,7 +759,82 @@ window.addEventListener('keydown', (e) => {
 });
 
 /* ------------------------------------------------------------
-   boot
+   footer interactive colophon: two-link IK pelican cyclist
    ------------------------------------------------------------ */
-window.addEventListener('load', boot, { once: true });
-setTimeout(() => { if (!document.body.classList.contains('is-loaded')) boot(); }, 2600);
+const pelicanEngine = (() => {
+  const BB = [210, 182];
+  const CR = 21;
+  const HIP = [204, 108];
+  const HIP_F = [205.5, 106];
+  const L1 = 46;
+  const L2 = 54;
+  const el = {
+    legN: $('#legNear'),
+    crankN: $('#crankNear'),
+    pedalN: $('#pedalNear'),
+    footN: $('#footNear'),
+    legF: $('#legFar'),
+    crankF: $('#crankFar'),
+    pedalF: $('#pedalFar'),
+    footF: $('#footFar'),
+    rig: $('#pelicanRig'),
+  };
+  const ik = (hip, fx, fy) => {
+    const dx = fx - hip[0];
+    const dy = fy - hip[1];
+    const d = Math.hypot(dx, dy) || 1;
+    const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+    const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+    const ux = dx / d;
+    const uy = dy / d;
+    return [hip[0] + a * ux + h * uy, hip[1] + a * uy - h * ux];
+  };
+  const pose = (ph, off, leg, crank, ped, foot, hip) => {
+    if (!leg) return;
+    const th = ph + off;
+    const fx = BB[0] + Math.cos(th) * CR;
+    const fy = BB[1] + Math.sin(th) * CR;
+    const k = ik(hip, fx, fy);
+    const p = `${fx.toFixed(1)} ${fy.toFixed(1)}`;
+    leg.setAttribute('d', `M${hip[0]} ${hip[1]}L${k[0].toFixed(1)} ${k[1].toFixed(1)}L${p}`);
+    crank.setAttribute('d', `M${BB[0]} ${BB[1]}L${p}`);
+    ped.setAttribute('d', `M${(fx - 6).toFixed(1)} ${(fy + 1.5).toFixed(1)}h12`);
+    if (foot) foot.setAttribute('d', `M${p}l10 2M${p}l9 5M${p}l5 6`);
+  };
+
+  let raf = 0;
+  let last = 0;
+  let ph = 0;
+
+  const ride = () => {
+    if (!el.rig || REDUCED) return;
+    el.rig.classList.remove('is-riding');
+    void el.rig.offsetWidth;
+    el.rig.classList.add('is-riding');
+
+    if (raf) cancelAnimationFrame(raf);
+    last = performance.now();
+    const loop = (now) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      ph += (dt / 1000) * Math.PI * 2;
+      pose(ph, 0, el.legN, el.crankN, el.pedalN, el.footN, HIP);
+      pose(ph, Math.PI, el.legF, el.crankF, el.pedalF, el.footF, HIP_F);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    setTimeout(() => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      el.rig.classList.remove('is-riding');
+    }, 4300);
+  };
+
+  return { ride };
+})();
+
+$('#pelicanBtn')?.addEventListener('click', () => pelicanEngine.ride());
+$('#colophon')?.addEventListener('pointerenter', () => {
+  if (!$('#pelicanRig')?.classList.contains('is-riding')) pelicanEngine.ride();
+}, { once: true });
