@@ -48,34 +48,74 @@ const scrollTo = (target, offset = 0) => {
 };
 
 /* ------------------------------------------------------------
-   fast non-blocking entry curtain
+   entry curtain: pelican rides the loading line, then wipes up
    ------------------------------------------------------------ */
+const curtainEl = $('#curtain');
+const curtainBar = $('#curtainBar');
+const curtainPct = $('#curtainPct');
+const RIDE_MS = REDUCED ? 0 : 1900;
+
 let booted = false;
 const finishBoot = () => {
   if (booted) return;
   booted = true;
-  const bar = $('#curtainBar');
-  const pct = $('#curtainPct');
-  if (bar) bar.style.transform = 'scaleX(1)';
-  if (pct) pct.textContent = '100';
+  if (curtainBar) curtainBar.style.transform = 'scaleX(1)';
+  if (curtainPct) curtainPct.textContent = '100';
   requestAnimationFrame(() => {
     document.body.classList.add('is-loaded');
     setTimeout(() => {
-      const c = $('#curtain');
-      if (c) c.style.display = 'none';
-    }, 850);
+      if (curtainEl) curtainEl.style.display = 'none';
+    }, 760);
   });
 };
 
-const bar = $('#curtainBar');
-const pct = $('#curtainPct');
-if (bar) bar.style.transform = 'scaleX(0.65)';
-if (pct) pct.textContent = '65';
-Promise.race([
-  document.fonts ? document.fonts.ready : Promise.resolve(),
-  new Promise((r) => setTimeout(r, 380)),
-]).then(finishBoot);
-setTimeout(finishBoot, 450);
+if (REDUCED) {
+  finishBoot();
+} else if (curtainEl) {
+  const rideEl = $('#curtainRide');
+  curtainEl.classList.add('is-riding');
+  if (curtainBar) {
+    curtainBar.style.transition = `transform ${RIDE_MS}ms cubic-bezier(.32,.06,.24,1)`;
+    curtainBar.style.transform = 'scaleX(1)';
+  }
+
+  const barW = curtainBar ? curtainBar.getBoundingClientRect().width : window.innerWidth;
+  const rideW = rideEl ? rideEl.getBoundingClientRect().width : 0;
+  const travel = Math.max(1, barW - rideW);
+
+  let fontsDone = false;
+  let rideLanded = false;
+  const fontsReady = document.fonts
+    ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 900))])
+    : Promise.resolve();
+  const maybeFinish = () => {
+    if (fontsDone && rideLanded) finishBoot();
+  };
+  fontsReady.then(() => {
+    fontsDone = true;
+    maybeFinish();
+  });
+
+  // the percentage mirrors the bike's real (compositor driven) position
+  const tick = () => {
+    const m = rideEl ? new DOMMatrixReadOnly(getComputedStyle(rideEl).transform) : null;
+    const p = m ? Math.min(1, Math.max(0, m.m41 / travel)) : 1;
+    if (curtainPct) curtainPct.textContent = String(Math.round(p * 100)).padStart(2, '0');
+    if (p >= 0.995) {
+      rideLanded = true;
+      maybeFinish();
+    } else {
+      requestAnimationFrame(tick);
+    }
+  };
+  requestAnimationFrame(tick);
+  setTimeout(() => {
+    rideLanded = true;
+    maybeFinish();
+  }, RIDE_MS * 1.8);
+} else {
+  finishBoot();
+}
 
 /* ------------------------------------------------------------
    text splitting for scroll-reveal headlines

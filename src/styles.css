@@ -192,6 +192,10 @@ body.is-loaded .stage-gl { opacity: 1; }
 }
 .curtain__mark { color: rgba(236, 230, 219, 0.72); }
 .curtain__pct em { font-style: normal; color: var(--red); }
+.curtain__bar-wrap {
+  position: relative;
+  padding-top: 40px;
+}
 .curtain__bar {
   height: 1px;
   background: rgba(236, 230, 219, 0.14);
@@ -203,9 +207,47 @@ body.is-loaded .stage-gl { opacity: 1; }
   height: 100%;
   background: #ece6db;
   transform-origin: 0 50%;
-  transform: scaleX(0.15);
-  transition: transform 0.25s linear;
+  transform: scaleX(0);
 }
+.curtain__ride {
+  position: absolute;
+  left: 0;
+  bottom: 1px;
+  width: clamp(76px, 8vw, 118px);
+  color: #ece6db;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  transition: transform 1900ms cubic-bezier(0.32, 0.06, 0.24, 1);
+  will-change: transform;
+}
+.curtain__ride svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.curtain.is-riding .curtain__ride {
+  transform: translate3d(calc(100vw - var(--pad) * 2 - clamp(76px, 8vw, 118px)), 0, 0);
+}
+.curtain.is-riding .curtain__ride svg {
+  animation: ride-bob 0.42s ease-in-out infinite alternate;
+}
+.curtain.is-riding .pelican--boot .pelican__wheel {
+  animation: ride-wheel 0.62s linear infinite;
+}
+@keyframes ride-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.6px); }
+}
+@keyframes ride-wheel {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.pelican--boot .pelican__wheel {
+  transform-box: view-box;
+}
+.pelican--boot .pelican__wheel:nth-of-type(1) { transform-origin: 116px 184px; }
+.pelican--boot .pelican__wheel:nth-of-type(2) { transform-origin: 328px 184px; }
 body.is-loaded .curtain {
   transform: translateY(-102%);
   pointer-events: none;
@@ -1601,6 +1643,7 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
   border-top: 1px solid var(--surface-line);
   padding: 24px 0 30px;
 }
+.social__body { display: block; }
 .social__row {
   display: flex;
   flex-wrap: wrap;
@@ -1650,8 +1693,10 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
   color: var(--surface-dim);
 }
 .social__note {
-  margin-top: 11px;
+  margin: 12px 0 0;
+  max-width: 62ch;
   font-size: 11.5px;
+  line-height: 1.75;
   color: var(--surface-dim);
   letter-spacing: 0.02em;
 }

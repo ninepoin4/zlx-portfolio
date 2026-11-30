@@ -27,14 +27,85 @@
 <!-- Subtle hairline scroll progress -->
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
 
-<!-- Fast non-blocking entry curtain (waits only for fonts, max ~650ms) -->
+<!-- Entry curtain: the IK pelican rides the loading line, then wipes up -->
 <div class="curtain" id="curtain" aria-hidden="true">
   <div class="curtain__row">
     <span class="curtain__mark">ZHOU LIANXU · AI CINEMA &amp; SYSTEMS</span>
     <span class="curtain__pct"><em id="curtainPct">00</em> / 100</span>
   </div>
-  <div class="curtain__bar"><i id="curtainBar"></i></div>
+  <div class="curtain__bar-wrap">
+    <div class="curtain__bar"><i id="curtainBar"></i></div>
+    <div class="curtain__ride" id="curtainRide"><svg class="pelican pelican--boot" viewBox="0 0 470 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="两段式 IK 鹈鹕单车彩蛋">
+            <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <g class="pelican__far" stroke-opacity=".38">
+                <path d="M210 182L203 162" stroke="currentColor" stroke-width="2.2" />
+                <path d="M205.5 106L245 129L203 162.2" stroke="currentColor" stroke-width="6.4" />
+                <path d="M203 162.2l9 2M203 162.2l8 4.5M203 162.2l4.5 5.5" stroke="currentColor" stroke-width="1.9" />
+                <path d="M197 163.7h12" stroke="currentColor" stroke-width="2.6" />
+              </g>
+              <g class="pelican__wheel" style="transform-origin:116px 184px">
+                <circle cx="116" cy="184" r="52" stroke-width="2.4" />
+                <circle cx="116" cy="184" r="45" stroke-width="1" stroke-opacity=".28" />
+                <path d="M64 184H168M116 132V236M79.2 147.2L152.8 220.8M152.8 147.2L79.2 220.8" stroke-width="1.2" stroke-opacity=".4" />
+                <circle cx="116" cy="184" r="4" fill="#e2452a" stroke="none" />
+              </g>
+              <g class="pelican__wheel" style="transform-origin:328px 184px">
+                <circle cx="328" cy="184" r="52" stroke-width="2.4" />
+                <circle cx="328" cy="184" r="45" stroke-width="1" stroke-opacity=".28" />
+                <path d="M276 184H380M328 132V236M291.2 147.2L364.8 220.8M364.8 147.2L291.2 220.8" stroke-width="1.2" stroke-opacity=".4" />
+                <circle cx="328" cy="184" r="4" fill="#e2452a" stroke="none" />
+              </g>
+              <g stroke-width="2.6" stroke-opacity=".9">
+                <path d="M210 182L116 184" />
+                <path d="M210 182L172 110" />
+                <path d="M172 110L116 184" />
+                <path d="M210 182L284 124" />
+                <path d="M172 110L288 104" />
+                <path d="M288 104L284 124" />
+                <path d="M284 124L328 184" />
+                <path d="M288 104L297 91" />
+                <path d="M292 91H316" stroke-width="3.4" />
+              </g>
+              <g transform="translate(170 106) rotate(-3)">
+                <rect x="-20" y="-4.5" width="40" height="9" rx="4.5" fill="currentColor" stroke="none" />
+              </g>
+            </g>
+            <g class="pelican__bird">
+              <path d="M166 96C148 92 134 88 126 90C134 102 150 108 166 104Z" fill="currentColor" />
+              <ellipse cx="206" cy="88" rx="46" ry="30" fill="currentColor" transform="rotate(-8 206 88)" />
+              <path d="M234 70C250 64 248 46 260 38" stroke="currentColor" stroke-width="19" stroke-linecap="round" />
+              <ellipse cx="265" cy="36" rx="15" ry="13.6" fill="currentColor" transform="rotate(-16 265 36)" />
+              <path d="M280 40L353 43C342 78 302 84 280 48Z" fill="#e2452a" />
+              <path d="M277 27.5L352 34.5L350 40L277 38.2Z" fill="#cfc5b4" />
+              <circle cx="273" cy="30" r="2.6" fill="#08090b" />
+              <path d="M178 76C198 66 226 74 238 92C226 102 194 104 178 94Z" fill="#b8b0a1" />
+              <path d="M232 74C258 74 282 82 301 89L298 96C278 94 252 92 230 90Z" fill="currentColor" />
+            </g>
+            <path d="M210 182L216.9 202" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M204 108L225.5 148.7L216.9 202" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M216.9 202l10 2M216.9 202l9 5M216.9 202l5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M210.9 203.5h12" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg></div>
+  </div>
 </div>
+<script>
+  (function () {
+    var c = document.getElementById('curtain');
+    if (!c || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    window.__rideStart = performance.now();
+    var bar = document.getElementById('curtainBar');
+    var ride = document.getElementById('curtainRide');
+    // start the ride synchronously so the transition is handed to the compositor
+    // before the heavy scene init blocks the main thread
+    c.classList.add('is-riding');
+    if (ride) { void ride.offsetWidth; }
+    if (bar) {
+      bar.style.transition = 'transform 1900ms cubic-bezier(.32,.06,.24,1)';
+      bar.style.transform = 'scaleX(1)';
+      void bar.offsetWidth;
+    }
+  })();
+</script>
 
 <!-- Custom cursor (fine pointer only) -->
 <div class="cursor" id="cursor" aria-hidden="true">
@@ -108,7 +179,7 @@
           <i></i>
         </a>
         <p class="hero__count">
-          <span><b>13</b> REELS</span>
+          <span><b>15</b> REELS</span>
           <span><b>04</b> SYSTEMS</span>
           <span><b>2,000+</b> RUNS</span>
         </p>
@@ -453,7 +524,8 @@
 
     <div class="social">
       <p class="footer__k">SOCIAL / 自媒体矩阵</p>
-      <div class="social__row">
+      <div class="social__body">
+        <div class="social__row">
         <figure class="social__card">
           <img src="/media/social-xhs.webp" alt="小红书主页：番茄猫猫喵，816 粉丝，3.1 万获赞与收藏" width="720" height="280" loading="lazy" decoding="async" />
           <figcaption><b>小红书</b><i>番茄猫猫喵</i><i>816 粉丝 · 3.1 万赞藏</i></figcaption>
@@ -462,8 +534,9 @@
           <img src="/media/social-bili.webp" alt="哔哩哔哩主页：-白井智之-，7294 粉丝，14.8 万获赞" width="720" height="280" loading="lazy" decoding="async" />
           <figcaption><b>BILIBILI</b><i>-白井智之-</i><i>7,294 粉丝 · 14.8 万获赞</i></figcaption>
         </figure>
+        </div>
+        <p class="social__note">前沿 AI 领域新闻、绘画与视频技术、作品分享 · 努力日更</p>
       </div>
-      <p class="social__note">前沿 AI 领域新闻、绘画与视频技术、作品分享 · 努力日更</p>
     </div>
 
     <!-- Interactive Colophon featuring the two-link IK Pelican Cyclist easter egg -->
