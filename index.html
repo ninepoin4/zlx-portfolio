@@ -92,6 +92,12 @@
     if (!c || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     window.__rideStart = performance.now();
     c.classList.add('is-riding');
+    var bar = document.getElementById('curtainBar');
+    if (bar) {
+      bar.style.transition = 'transform 2400ms cubic-bezier(.4,.02,.3,1)';
+      void bar.offsetWidth;
+      bar.style.transform = 'scaleX(1)';
+    }
   })();
 </script>
 
