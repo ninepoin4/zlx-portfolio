@@ -73,11 +73,9 @@ if (REDUCED) {
   finishBoot();
 } else if (curtainEl) {
   const rideStart = window.__rideStart || performance.now();
+  const rideEl = $('#curtainRide');
   curtainEl.classList.add('is-riding');
-  if (curtainBar) {
-    curtainBar.style.transition = `transform ${RIDE_MS}ms cubic-bezier(.4,.02,.3,1)`;
-    curtainBar.style.transform = 'scaleX(1)';
-  }
+  const rideAnim = rideEl && rideEl.getAnimations ? rideEl.getAnimations()[0] : null;
 
   let fontsDone = false;
   let rideLanded = false;
@@ -92,9 +90,13 @@ if (REDUCED) {
     maybeFinish();
   });
 
-  // counter follows the 2.4s ride, then the curtain lifts
-  const tick = (now) => {
-    const p = Math.min(1, Math.max(0, (now - rideStart) / RIDE_MS));
+  // counter + completion follow the real CSS animation clock, so a slow
+  // first frame can never make the curtain lift mid-ride
+  const tick = () => {
+    const t = rideAnim && rideAnim.currentTime != null
+      ? Number(rideAnim.currentTime)
+      : performance.now() - rideStart;
+    const p = Math.min(1, Math.max(0, t / RIDE_MS));
     if (curtainPct) curtainPct.textContent = String(Math.round(p * 100)).padStart(2, '0');
     if (p >= 1) {
       rideLanded = true;
@@ -104,10 +106,14 @@ if (REDUCED) {
     }
   };
   requestAnimationFrame(tick);
+  rideAnim?.addEventListener('finish', () => {
+    rideLanded = true;
+    maybeFinish();
+  });
   setTimeout(() => {
     rideLanded = true;
     maybeFinish();
-  }, RIDE_MS + 400);
+  }, RIDE_MS * 3);
 } else {
   finishBoot();
 }
