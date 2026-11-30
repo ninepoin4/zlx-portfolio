@@ -53,7 +53,7 @@ const scrollTo = (target, offset = 0) => {
 const curtainEl = $('#curtain');
 const curtainBar = $('#curtainBar');
 const curtainPct = $('#curtainPct');
-const RIDE_MS = REDUCED ? 0 : 1900;
+const RIDE_MS = REDUCED ? 0 : 2400;
 
 let booted = false;
 const finishBoot = () => {
@@ -72,16 +72,12 @@ const finishBoot = () => {
 if (REDUCED) {
   finishBoot();
 } else if (curtainEl) {
-  const rideEl = $('#curtainRide');
+  const rideStart = window.__rideStart || performance.now();
   curtainEl.classList.add('is-riding');
   if (curtainBar) {
-    curtainBar.style.transition = `transform ${RIDE_MS}ms cubic-bezier(.32,.06,.24,1)`;
+    curtainBar.style.transition = `transform ${RIDE_MS}ms cubic-bezier(.4,.02,.3,1)`;
     curtainBar.style.transform = 'scaleX(1)';
   }
-
-  const barW = curtainBar ? curtainBar.getBoundingClientRect().width : window.innerWidth;
-  const rideW = rideEl ? rideEl.getBoundingClientRect().width : 0;
-  const travel = Math.max(1, barW - rideW);
 
   let fontsDone = false;
   let rideLanded = false;
@@ -96,12 +92,11 @@ if (REDUCED) {
     maybeFinish();
   });
 
-  // the percentage mirrors the bike's real (compositor driven) position
-  const tick = () => {
-    const m = rideEl ? new DOMMatrixReadOnly(getComputedStyle(rideEl).transform) : null;
-    const p = m ? Math.min(1, Math.max(0, m.m41 / travel)) : 1;
+  // counter follows the 2.4s ride, then the curtain lifts
+  const tick = (now) => {
+    const p = Math.min(1, Math.max(0, (now - rideStart) / RIDE_MS));
     if (curtainPct) curtainPct.textContent = String(Math.round(p * 100)).padStart(2, '0');
-    if (p >= 0.995) {
+    if (p >= 1) {
       rideLanded = true;
       maybeFinish();
     } else {
@@ -112,7 +107,7 @@ if (REDUCED) {
   setTimeout(() => {
     rideLanded = true;
     maybeFinish();
-  }, RIDE_MS * 1.8);
+  }, RIDE_MS + 400);
 } else {
   finishBoot();
 }

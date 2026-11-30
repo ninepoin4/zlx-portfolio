@@ -33,8 +33,7 @@
     <span class="curtain__mark">ZHOU LIANXU · AI CINEMA &amp; SYSTEMS</span>
     <span class="curtain__pct"><em id="curtainPct">00</em> / 100</span>
   </div>
-  <div class="curtain__bar-wrap">
-    <div class="curtain__bar"><i id="curtainBar"></i></div>
+      <div class="curtain__bar"><i id="curtainBar"></i></div>
     <div class="curtain__ride" id="curtainRide"><svg class="pelican pelican--boot" viewBox="0 0 470 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="两段式 IK 鹈鹕单车彩蛋">
             <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <g class="pelican__far" stroke-opacity=".38">
@@ -86,24 +85,13 @@
             <path d="M216.9 202l10 2M216.9 202l9 5M216.9 202l5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
             <path d="M210.9 203.5h12" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
           </svg></div>
-  </div>
 </div>
 <script>
   (function () {
     var c = document.getElementById('curtain');
     if (!c || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     window.__rideStart = performance.now();
-    var bar = document.getElementById('curtainBar');
-    var ride = document.getElementById('curtainRide');
-    // start the ride synchronously so the transition is handed to the compositor
-    // before the heavy scene init blocks the main thread
     c.classList.add('is-riding');
-    if (ride) { void ride.offsetWidth; }
-    if (bar) {
-      bar.style.transition = 'transform 1900ms cubic-bezier(.32,.06,.24,1)';
-      bar.style.transform = 'scaleX(1)';
-      void bar.offsetWidth;
-    }
   })();
 </script>
 
