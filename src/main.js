@@ -2,8 +2,6 @@ import Lenis from 'lenis';
 import {
   WORKS,
   FILMS,
-  WORKBENCH_ZONES,
-  SIM_CASES,
   SYSTEMS,
   LAB,
   STATS,
@@ -434,99 +432,7 @@ reelFilters?.addEventListener('click', (e) => {
 });
 
 /* ------------------------------------------------------------
-   render: 02 Interactive Simulator + Workbench 4-Zone Inspector
-   ------------------------------------------------------------ */
-const simTabs = $('#simTabs');
-const simVideo = $('#simVideo');
-const simOverlay = $('#simOverlay');
-const simLayerToggle = $('#simLayerToggle');
-let currentSim = 0;
-let simLayerOn = true;
-
-const renderSim = (idx) => {
-  currentSim = idx;
-  const c = SIM_CASES[idx];
-  if (!c) return;
-  $$('button', simTabs).forEach((b, i) => b.classList.toggle('is-active', i === idx));
-  $('#simInput').textContent = c.inputNote;
-  $('#simCopy').textContent = c.copyDraft;
-  $('#simBadge').textContent = c.styleTag;
-  $('#simLayerNote').textContent = simLayerOn ? c.postNote : c.rawNote;
-  $('#simJson').textContent = c.jsonSnippet;
-  if (simOverlay) simOverlay.classList.toggle('is-off', !simLayerOn);
-
-  const src = `${BASE}media/loop/${c.slug}.mp4`;
-  if (simVideo && simVideo.dataset.slug !== c.slug) {
-    simVideo.dataset.slug = c.slug;
-    simVideo.poster = `${BASE}media/poster/${c.slug}.jpg`;
-    simVideo.src = src;
-    simVideo.play().catch(() => {});
-  }
-};
-
-if (simTabs) {
-  simTabs.innerHTML = SIM_CASES.map((c, i) => `
-    <button type="button" class="${i === 0 ? 'is-active' : ''}" data-idx="${i}">${c.label}</button>
-  `).join('');
-  simTabs.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-idx]');
-    if (btn) renderSim(Number(btn.dataset.idx));
-  });
-  simLayerToggle?.addEventListener('click', () => {
-    simLayerOn = !simLayerOn;
-    simLayerToggle.setAttribute('aria-pressed', String(simLayerOn));
-    simLayerToggle.textContent = simLayerOn ? '后期包装层: ON' : '后期包装层: OFF';
-    renderSim(currentSim);
-  });
-  renderSim(0);
-}
-
-// Workbench 4-zone inspector
-const selectZone = (id) => {
-  const z = WORKBENCH_ZONES[id];
-  if (!z) return;
-  $$('.flow__zone').forEach((btn) => btn.classList.toggle('is-on', btn.dataset.zone === id));
-  $('#insCode').textContent = z.code;
-  $('#insTitle').textContent = z.title;
-  $('#insSummary').textContent = z.summary;
-  $('#insDetail').textContent = z.detail;
-  $('#insSample').textContent = z.sample;
-};
-
-$$('.flow__zone').forEach((btn) => {
-  btn.addEventListener('click', () => selectZone(btn.dataset.zone));
-  btn.addEventListener('pointerenter', () => selectZone(btn.dataset.zone));
-});
-selectZone('01');
-
-// Ambient loop for the opening sample & handmade film player
-const peeks = $$('.flow__peek-v');
-if (peeks.length && !REDUCED) {
-  const peekIO = new IntersectionObserver((ents) => {
-    ents.forEach((e) => {
-      if (e.isIntersecting) e.target.play().catch(() => {});
-      else e.target.pause();
-    });
-  }, { threshold: 0.25 });
-  peeks.forEach((v) => peekIO.observe(v));
-}
-
-const filmVideo = $('.flow__video');
-const filmPlay = $('.flow__play');
-if (filmVideo && filmPlay) {
-  filmPlay.addEventListener('click', () => {
-    filmVideo.controls = true;
-    filmVideo.play().catch(() => {});
-    filmPlay.classList.add('is-off');
-  });
-  filmVideo.addEventListener('ended', () => {
-    filmVideo.controls = false;
-    filmPlay.classList.remove('is-off');
-  });
-}
-
-/* ------------------------------------------------------------
-   render: 03 Systems, Lab, Stats & 04 CV
+   render: 02 Systems, Lab, Stats & 03 CV
    ------------------------------------------------------------ */
 const FIGURES = {
   frames: `
@@ -725,11 +631,11 @@ const io = new IntersectionObserver((entries) => {
   });
 }, { rootMargin: '0px 0px -2% 0px', threshold: 0.01 });
 
-$$('.statement__text, .about__big').forEach((el) => {
+$$('.statement__text, .about__big, .reel-claim__txt').forEach((el) => {
   splitChars(el);
   io.observe(el);
 });
-$$('.sec-head, .work__row, .sys-card, .stat, .cv li, .about__portrait, .flow__step').forEach((el) => {
+$$('.sec-head, .work__row, .sys-card, .stat, .cv li, .about__portrait').forEach((el) => {
   el.setAttribute('data-reveal', '');
   io.observe(el);
 });

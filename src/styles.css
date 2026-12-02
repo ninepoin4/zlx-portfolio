@@ -927,6 +927,37 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
   transition: opacity 0.6s ease;
   filter: saturate(0.92) brightness(0.97);
 }
+
+/* straight-out-of-the-pipeline claim under the archive strip */
+.reel-claim {
+  margin-top: clamp(44px, 7vh, 92px);
+  padding-top: clamp(22px, 3.4vh, 40px);
+  border-top: 1px solid var(--surface-line);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.2vh, 24px);
+}
+.reel-claim__kicker {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--surface-dim);
+}
+.reel-claim__txt {
+  font-family: var(--serif);
+  font-size: clamp(32px, 6vw, 96px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-feature-settings: "palt" 1;
+  max-width: 13em;
+  text-wrap: balance;
+}
+.reel-claim__dot { color: var(--red); }
+@media (max-width: 620px) {
+  .reel-claim__txt { font-size: clamp(28px, 9.4vw, 46px); }
+}
+
 .reel__item.is-playing .reel__video { opacity: 1; }
 .reel__item.is-playing:hover .reel__video { filter: none; }
 .reel__item.is-hidden { display: none; }

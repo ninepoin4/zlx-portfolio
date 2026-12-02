@@ -121,9 +121,8 @@
 
   <nav class="nav__menu" aria-label="主导航">
     <a href="#work"><b>01</b>影像</a>
-    <a href="#flow"><b>02</b>产线</a>
-    <a href="#systems"><b>03</b>系统</a>
-    <a href="#about"><b>04</b>关于</a>
+    <a href="#systems"><b>02</b>系统</a>
+    <a href="#about"><b>03</b>关于</a>
   </nav>
 
   <div class="nav__right">
@@ -237,202 +236,20 @@
           <div class="reel__track" id="reelTrack"></div>
         </div>
       </div>
+
+      <p class="reel-claim" data-split-words>
+        <span class="reel-claim__kicker">[ STRAIGHT OUT OF THE PIPELINE / 直出 ]</span>
+        <span class="reel-claim__txt">是的，这些全部为工作流直出效果<span class="reel-claim__dot">。</span></span>
+      </p>
     </div>
   </section>
 
-  <!-- ================= 02 WORKFLOW / LUMAFORGE ================= -->
-  <section class="flow" id="flow">
-    <div class="wrap">
-      <header class="sec-head">
-        <div class="label">
-          <span class="label__no">02</span>
-          <span class="label__txt">[ PIPELINE / 主力产线 ]</span>
-        </div>
-        <h2 class="sec-title">LumaForge<em>image → 9:16 film</em></h2>
-        <p class="sec-note">单张产品图进，1080×1920 带配音字幕成片出</p>
-      </header>
-
-      <div class="flow__claim">
-        <div>
-          <p class="flow__headline">单条好看靠运气，<br />连续交付靠架构<i>.</i></p>
-          <p class="flow__claim-note">
-            把产品卖点识别、文案确认闸门、分镜生成与 FFmpeg 模板包装拆成解耦节点。
-            文案确认后再调用视频模型，客户改字、换配色或切语种只需重跑后期，不重复消耗视频生成算力。
-            <b class="flow__proof">已在真实电商与珠宝项目里稳定运行 2,000+ 次。</b>
-          </p>
-        </div>
-        <figure class="flow__peek">
-          <video class="flow__peek-v" src="/media/loop/w-product-poem.mp4" poster="/media/poster/w-product-poem.jpg" muted loop playsinline preload="none" aria-label="概念片《香篆》：麻布、香炉、串珠纯视觉叙事"></video>
-          <figcaption>[ SAMPLE · 香篆 20s ] 产线直出样片</figcaption>
-        </figure>
-      </div>
-
-      <!-- Interactive Simulator: Input -> Pipeline -> Output -->
-      <div class="flow__sub">
-        <span>[ SIMULATOR / 产线机制交互演练 ]</span>
-        <span>CLICK TO COMPARE RAW VS COMPOSITED</span>
-      </div>
-
-      <div class="sim" id="simBox">
-        <div class="sim__controls">
-          <div class="sim__tabs" id="simTabs" role="tablist" aria-label="选择成片案例"></div>
-          <div class="sim__stage-meta">
-            <div class="sim__block">
-              <span class="sim__k">[ 01 / 输入条件 ]</span>
-              <p id="simInput"></p>
-            </div>
-            <div class="sim__block">
-              <span class="sim__k">[ 02 / 文案先审闸门 ]</span>
-              <p id="simCopy"></p>
-            </div>
-            <div class="sim__block">
-              <div class="sim__layer-head">
-                <span class="sim__k">[ 03 / 非破坏性后期开关 ]</span>
-                <button type="button" class="sim__toggle" id="simLayerToggle" aria-pressed="true">
-                  后期包装层: ON
-                </button>
-              </div>
-              <p id="simLayerNote"></p>
-            </div>
-            <pre class="sim__json" id="simJson"></pre>
-          </div>
-        </div>
-        <div class="sim__preview">
-          <div class="sim__phone">
-            <video id="simVideo" muted loop playsinline preload="metadata"></video>
-            <div class="sim__overlay" id="simOverlay">
-              <span class="sim__badge" id="simBadge"></span>
-              <span class="sim__sub">FFMPEG TEMPLATE OVERLAY ACTIVE</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Workbench 4-Panel Inspector (Fixed coordinates!) -->
-      <div class="flow__sub">
-        <span>[ WORKBENCH / 真实工作台拆解 ]</span>
-        <span>LOCAL-FIRST · CLICK PANELS 01–04</span>
-      </div>
-
-      <div class="workbench">
-        <figure class="flow__shot">
-          <div class="flow__shot-img">
-            <img src="/media/app-home.webp" alt="LumaForge 图像成片工作台：01 产品图、02 参考约束、03 风格模板与时长、04 后期模板" width="1440" height="1220" loading="lazy" decoding="async" />
-            <!-- 01 Top-Left -->
-            <button type="button" class="flow__zone is-on" data-zone="01" style="--x:2.5%;--y:9.6%;--w:31.1%;--h:51.5%" aria-label="01 产品图：1–6 张或输入货号">
-              <b>01</b><span>产品图 · 1–6 张或 SKU</span>
-            </button>
-            <!-- 02 Bottom-Left (FIXED: was overlapping 04 at x=34.7%) -->
-            <button type="button" class="flow__zone" data-zone="02" style="--x:2.5%;--y:62.5%;--w:31.1%;--h:36.6%" aria-label="02 参考约束：模特、场景、运镜参考">
-              <b>02</b><span>参考约束 · 可选</span>
-            </button>
-            <!-- 03 Top-Right -->
-            <button type="button" class="flow__zone" data-zone="03" style="--x:34.7%;--y:9.6%;--w:62.3%;--h:51.5%" aria-label="03 风格模板与时长">
-              <b>03</b><span>风格模板 · 5 种风格与时长</span>
-            </button>
-            <!-- 04 Bottom-Right -->
-            <button type="button" class="flow__zone" data-zone="04" style="--x:34.7%;--y:62.5%;--w:62.3%;--h:36.6%" aria-label="04 后期模板：不重跑素材">
-              <b>04</b><span>后期模板 · 非破坏性合成</span>
-            </button>
-          </div>
-          <figcaption>
-            <span>四块面板同屏调度：点击截图上任意区域 01–04，右侧查看工程逻辑。</span>
-            <span>NO RE-GENERATION ON COPY EDIT</span>
-          </figcaption>
-        </figure>
-
-        <aside class="inspector" id="zoneInspector" aria-live="polite">
-          <p class="inspector__code" id="insCode">01 / INPUT</p>
-          <h3 class="inspector__title" id="insTitle"></h3>
-          <p class="inspector__summary" id="insSummary"></p>
-          <p class="inspector__detail" id="insDetail"></p>
-          <pre class="inspector__codebox" id="insSample"></pre>
-        </aside>
-      </div>
-
-      <!-- 6-Stage Pipeline Ledger -->
-      <div class="flow__sub">
-        <span>[ PIPELINE / 六段流水线 ]</span>
-        <span>ONE CLICK EXECUTION</span>
-      </div>
-
-      <ol class="flow__steps">
-        <li class="flow__step">
-          <span class="flow__step-no">01</span>
-          <h3>输入<em>INPUT</em></h3>
-          <p>上传 1–6 张白底、细节或模特图；也支持按货号从本地 NAS 自动匹配图库。</p>
-        </li>
-        <li class="flow__step">
-          <span class="flow__step-no">02</span>
-          <h3>判定<em>CLASSIFY</em></h3>
-          <p>先归入 18 类产品知识库之一，由品类特性决定景别比例与台面材质。</p>
-        </li>
-        <li class="flow__step">
-          <span class="flow__step-no">03</span>
-          <h3>审稿<em>GATE</em></h3>
-          <p>生成卖点与口播稿后强制暂停；人工确认文案再启动视频模型，拒绝无效算力。</p>
-        </li>
-        <li class="flow__step">
-          <span class="flow__step-no">04</span>
-          <h3>生成<em>RENDER</em></h3>
-          <p>分镜脚本按模板调度机位；单镜头不满意可局部重出，不影响已确认的片段。</p>
-        </li>
-        <li class="flow__step">
-          <span class="flow__step-no">05</span>
-          <h3>合成<em>COMPOSITE</em></h3>
-          <p>字幕、花字、配音、BGM 与品牌 Logo 走五套预设模板，位置可拖拽微调。</p>
-        </li>
-        <li class="flow__step">
-          <span class="flow__step-no">06</span>
-          <h3>交付<em>DELIVER</em></h3>
-          <p>直出 1080×1920、30fps、H.264 + AAC 成片，并留存可二次剪辑的 edit_plan.json。</p>
-        </li>
-      </ol>
-
-      <div class="flow__spec">
-        <span><b>10–40 S</b> 单条成片时长</span>
-        <span><b>5 种语言</b> 中 / 日 / 英 / 韩 / 俄</span>
-        <span><b>18 类</b> 产品拍摄知识库</span>
-        <span><b>1080×1920</b> H.264 + edit_plan.json</span>
-      </div>
-
-      <!-- Hand-Made Experimental Film -->
-      <div class="flow__sub">
-        <span>[ HAND-CRAFTED / 个人全流程实验片 ]</span>
-        <span>NOT VIA AUTOMATED PIPELINE · 2026</span>
-      </div>
-
-      <div class="flow__hand">
-        <div class="flow__hand-copy">
-          <h3>不走产线、纯手搓的上限测试：61 秒个人短片</h3>
-          <p>
-            为了校准自动化产线的审美标准，我也会偶尔脱开流水线做一条全手工精修的实验片。
-            这条 61 秒短片从分镜脚本、图生视频抽帧筛选、DAW 原创配乐编曲到最终剪辑全部独立完成。
-          </p>
-        </div>
-        <figure class="flow__film">
-          <div class="flow__player">
-            <video class="flow__video" src="/media/handmade.mp4" poster="/media/handmade.jpg" playsinline preload="none"></video>
-            <button type="button" class="flow__play" aria-label="播放 61 秒个人实验短片">
-              <span class="flow__play-ring"><i></i></span>
-              <span class="flow__play-txt">PLAY EXPERIMENTAL · 01:01</span>
-            </button>
-          </div>
-          <figcaption>
-            <span>61 秒 · 脚本 / 生成 / DAW 编曲 / 剪辑</span>
-            <span>2026 / 16:9</span>
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 03 SYSTEMS (Continuous Paper Transition via @property) ================= -->
+  <!-- ================= 02 SYSTEMS (Continuous Paper Transition via @property) ================= -->
   <section class="systems" id="systems">
     <div class="wrap">
       <header class="sec-head">
         <div class="label">
-          <span class="label__no">03</span>
+          <span class="label__no">02</span>
           <span class="label__txt">[ SYSTEMS / 工程作品 ]</span>
         </div>
         <h2 class="sec-title">工程与系统<em>Systems &amp; Tooling</em></h2>
@@ -450,12 +267,12 @@
     </div>
   </section>
 
-  <!-- ================= 04 ABOUT & CV ================= -->
+  <!-- ================= 03 ABOUT & CV ================= -->
   <section class="about" id="about">
     <div class="wrap">
       <header class="sec-head">
         <div class="label">
-          <span class="label__no">04</span>
+          <span class="label__no">03</span>
           <span class="label__txt">[ ABOUT / 关于我 ]</span>
         </div>
       </header>
@@ -500,7 +317,7 @@
   </div>
   <div class="wrap">
     <div class="label">
-      <span class="label__no">05</span>
+      <span class="label__no">04</span>
       <span class="label__txt">[ CONTACT / 联系合作 ]</span>
     </div>
 
