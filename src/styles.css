@@ -880,23 +880,39 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
 
 .reel__grid-wrap {
   margin-top: 24px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--surface-line-strong) transparent;
+  overflow: hidden;
   padding-bottom: 10px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.4%, #000 97.6%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 2.4%, #000 97.6%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel__grid-wrap { overflow-x: auto; scrollbar-width: thin; }
 }
 .reel__track {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: clamp(148px, 12.5vw, 196px);
+  display: flex;
   gap: 16px;
+  width: max-content;
+  will-change: transform;
 }
 .reel__item {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 9px;
+  flex: 0 0 clamp(148px, 12.5vw, 196px);
 }
+.reel__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  filter: saturate(0.92) brightness(0.97);
+}
+.reel__item.is-playing .reel__video { opacity: 1; }
+.reel__item.is-playing:hover .reel__video { filter: none; }
 .reel__item.is-hidden { display: none; }
 .reel__poster {
   position: relative;
@@ -1595,7 +1611,7 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
 .cv__note { font-size: 12.5px; line-height: 1.9; color: var(--surface-dim); }
 
 /* ============================================================
-   footer & interactive colophon
+   footer
    ============================================================ */
 .footer {
   position: relative;
@@ -1604,13 +1620,20 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
   padding-top: clamp(56px, 8vh, 92px);
   overflow: hidden;
 }
+.footer__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(22px, 3.6vw, 60px);
+  margin: clamp(28px, 4.5vh, 52px) 0 clamp(30px, 4.4vh, 54px);
+}
 .footer__cta {
   display: flex;
   align-items: flex-end;
-  gap: clamp(14px, 2vw, 30px);
-  margin: clamp(28px, 4.5vh, 52px) 0 clamp(44px, 7vh, 80px);
+  gap: clamp(12px, 1.6vw, 24px);
+  margin: 0;
   font-family: var(--serif);
-  font-size: clamp(54px, 11vw, 172px);
+  font-size: clamp(46px, 8.6vw, 148px);
   line-height: 0.94;
   letter-spacing: -0.04em;
   transition: color 0.45s ease;
@@ -1645,9 +1668,13 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
 
 /* Social matrix (小红书 / B站 主页截图) */
 .social {
-  border-top: 1px solid var(--surface-line);
-  padding: 24px 0 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 0 4px;
+  max-width: 430px;
 }
+.social .footer__k { margin: 0; }
 .social__body { display: block; }
 .social__row {
   display: flex;
@@ -1656,7 +1683,7 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
 }
 .social__card {
   margin: 0;
-  width: min(272px, 46vw);
+  width: clamp(148px, 12.6vw, 206px);
   border: 1px solid var(--surface-line);
   border-radius: 3px;
   overflow: hidden;
@@ -1705,69 +1732,17 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
   color: var(--surface-dim);
   letter-spacing: 0.02em;
 }
+@media (max-width: 900px) {
+  .footer__hero { grid-template-columns: minmax(0, 1fr); }
+  .social { max-width: none; }
+  .social__card { width: clamp(160px, 30vw, 232px); }
+}
 @media (max-width: 560px) {
   .social__row { gap: 10px; }
   .social__card { width: calc(50% - 5px); }
   .social__card i { font-size: 10.5px; }
   .social__note { font-size: 10.5px; line-height: 1.6; }
 }
-
-/* Colophon IK pelican signature */
-.colophon {
-  border-top: 1px solid var(--surface-line);
-  padding-top: 18px;
-}
-.colophon__track {
-  position: relative;
-  height: 76px;
-  overflow: hidden;
-  border-bottom: 1px solid var(--surface-line);
-}
-.colophon__rig {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 146px;
-  color: var(--surface-fg);
-  transform: translateX(0);
-}
-.colophon__rig.is-riding {
-  animation: colophon-ride 4.2s linear forwards;
-}
-@keyframes colophon-ride {
-  0% { transform: translateX(-160px); }
-  100% { transform: translateX(calc(100vw + 40px)); }
-}
-.colophon__rig .pelican__wheel {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.colophon__rig.is-riding .pelican__wheel {
-  animation: wheel-spin 0.9s linear infinite;
-}
-@keyframes wheel-spin { to { transform: rotate(360deg); } }
-.colophon__bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 0;
-  font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: 0.16em;
-  color: var(--surface-dim);
-}
-.colophon__btn {
-  font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: 0.16em;
-  color: var(--surface-accent);
-  border: 1px solid var(--surface-line-strong);
-  padding: 5px 10px;
-  border-radius: 999px;
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
-.colophon__btn:hover { background: var(--surface-accent); border-color: var(--surface-accent); color: #fff; }
 
 .footer__bottom {
   display: flex;

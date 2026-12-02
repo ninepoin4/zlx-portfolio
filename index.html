@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>周连旭 — AI 影像工程与自动化工作流</title>
+<title>欢迎，这里是我的作品展示页</title>
 <meta name="description" content="周连旭：做商业可用的 AI 视频工作流。从产品图到 1080×1920 竖版成片，解决材质保真、文案先审与批量后期合成。" />
 <meta name="theme-color" content="#08090b" />
 <meta property="og:title" content="周连旭 — AI 影像工程与自动化工作流" />
@@ -27,7 +27,7 @@
 <!-- Subtle hairline scroll progress -->
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
 
-<!-- Entry curtain: the IK pelican rides the loading line, then wipes up -->
+<!-- Entry curtain: the pelican crosses the screen, then the curtain wipes up -->
 <div class="curtain" id="curtain" aria-hidden="true">
   <div class="curtain__row">
     <span class="curtain__mark">ZHOU LIANXU · AI CINEMA &amp; SYSTEMS</span>
@@ -37,10 +37,10 @@
     <div class="curtain__ride" id="curtainRide"><svg class="pelican pelican--boot" viewBox="0 0 470 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="两段式 IK 鹈鹕单车彩蛋">
             <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <g class="pelican__far" stroke-opacity=".38">
-                <path d="M210 182L203 162" stroke="currentColor" stroke-width="2.2" />
-                <path d="M205.5 106L245 129L203 162.2" stroke="currentColor" stroke-width="6.4" />
-                <path d="M203 162.2l9 2M203 162.2l8 4.5M203 162.2l4.5 5.5" stroke="currentColor" stroke-width="1.9" />
-                <path d="M197 163.7h12" stroke="currentColor" stroke-width="2.6" />
+                <path class="pelican__crank-f" d="M210 182L203 162" stroke="currentColor" stroke-width="2.2" />
+                <path class="pelican__leg-f" d="M205.5 106L245 129L203 162.2" stroke="currentColor" stroke-width="6.4" />
+                <path class="pelican__foot-f" d="M203 162.2l9 2M203 162.2l8 4.5M203 162.2l4.5 5.5" stroke="currentColor" stroke-width="1.9" />
+                <path class="pelican__pedal-f" d="M197 163.7h12" stroke="currentColor" stroke-width="2.6" />
               </g>
               <g class="pelican__wheel" style="transform-origin:116px 184px">
                 <circle cx="116" cy="184" r="52" stroke-width="2.4" />
@@ -80,10 +80,10 @@
               <path d="M178 76C198 66 226 74 238 92C226 102 194 104 178 94Z" fill="#b8b0a1" />
               <path d="M232 74C258 74 282 82 301 89L298 96C278 94 252 92 230 90Z" fill="currentColor" />
             </g>
-            <path d="M210 182L216.9 202" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-            <path d="M204 108L225.5 148.7L216.9 202" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M216.9 202l10 2M216.9 202l9 5M216.9 202l5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-            <path d="M210.9 203.5h12" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            <path class="pelican__crank-n" d="M210 182L216.9 202" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            <path class="pelican__leg-n" d="M204 108L225.5 148.7L216.9 202" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="pelican__foot-n" d="M216.9 202l10 2M216.9 202l9 5M216.9 202l5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path class="pelican__pedal-n" d="M210.9 203.5h12" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
           </svg></div>
 </div>
 <script>
@@ -217,7 +217,7 @@
 
       <div class="reel">
         <div class="reel__head">
-          <span>[ ARCHIVE — 15 条真实成片样本 ]</span>
+          <span>[ ARCHIVE — 15 条真实成片样本 · 自动循环 ]</span>
           <div class="reel__filters" id="reelFilters" role="tablist" aria-label="成片分类筛选">
             <button type="button" class="is-active" data-filter="all">ALL [15]</button>
             <button type="button" data-filter="brand">品牌视觉 [4]</button>
@@ -485,7 +485,7 @@
   </section>
 </main>
 
-<!-- ================= CONTACT / FOOTER & COLOPHON ================= -->
+<!-- ================= CONTACT / FOOTER ================= -->
 <footer class="footer" id="contact">
   <div class="wrap">
     <div class="label">
@@ -493,10 +493,27 @@
       <span class="label__txt">[ CONTACT / 联系合作 ]</span>
     </div>
 
-    <a class="footer__cta" data-magnetic="0.05" href="mailto:15666835265@163.com" data-cursor="写信">
-      <span class="footer__cta-txt">联系合作</span>
-      <span class="footer__cta-arrow">↗</span>
-    </a>
+    <div class="footer__hero">
+      <a class="footer__cta" data-magnetic="0.05" href="mailto:15666835265@163.com" data-cursor="写信">
+        <span class="footer__cta-txt">联系合作</span>
+        <span class="footer__cta-arrow">↗</span>
+      </a>
+
+      <div class="social">
+        <p class="footer__k">SOCIAL / 自媒体矩阵</p>
+        <div class="social__row">
+        <figure class="social__card">
+          <img src="/media/social-xhs.webp" alt="小红书主页：番茄猫猫喵，816 粉丝，3.1 万获赞与收藏" width="720" height="280" loading="lazy" decoding="async" />
+          <figcaption><b>小红书</b><i>番茄猫猫喵</i><i>816 粉丝 · 3.1 万赞藏</i></figcaption>
+        </figure>
+        <figure class="social__card">
+          <img src="/media/social-bili.webp" alt="哔哩哔哩主页：-白井智之-，7294 粉丝，14.8 万获赞" width="720" height="280" loading="lazy" decoding="async" />
+          <figcaption><b>BILIBILI</b><i>-白井智之-</i><i>7,294 粉丝 · 14.8 万获赞</i></figcaption>
+        </figure>
+        </div>
+        <p class="social__note">前沿 AI 领域新闻、绘画与视频技术、作品分享 · 努力日更</p>
+      </div>
+    </div>
 
     <div class="footer__cols">
       <div>
@@ -515,86 +532,6 @@
         <p class="footer__k">LINKS</p>
         <a href="https://github.com/ninepoin4" target="_blank" rel="noopener">GitHub / ninepoin4</a>
         <a href="https://ninepoints.top" target="_blank" rel="noopener">ninepoints.top</a>
-      </div>
-    </div>
-
-    <div class="social">
-      <p class="footer__k">SOCIAL / 自媒体矩阵</p>
-      <div class="social__body">
-        <div class="social__row">
-        <figure class="social__card">
-          <img src="/media/social-xhs.webp" alt="小红书主页：番茄猫猫喵，816 粉丝，3.1 万获赞与收藏" width="720" height="280" loading="lazy" decoding="async" />
-          <figcaption><b>小红书</b><i>番茄猫猫喵</i><i>816 粉丝 · 3.1 万赞藏</i></figcaption>
-        </figure>
-        <figure class="social__card">
-          <img src="/media/social-bili.webp" alt="哔哩哔哩主页：-白井智之-，7294 粉丝，14.8 万获赞" width="720" height="280" loading="lazy" decoding="async" />
-          <figcaption><b>BILIBILI</b><i>-白井智之-</i><i>7,294 粉丝 · 14.8 万获赞</i></figcaption>
-        </figure>
-        </div>
-        <p class="social__note">前沿 AI 领域新闻、绘画与视频技术、作品分享 · 努力日更</p>
-      </div>
-    </div>
-
-    <!-- Interactive Colophon featuring the two-link IK Pelican Cyclist easter egg -->
-    <div class="colophon" id="colophon">
-      <div class="colophon__track">
-        <div class="colophon__rig" id="pelicanRig">
-          <svg class="pelican" viewBox="0 0 470 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="两段式 IK 鹈鹕单车彩蛋">
-            <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <g class="pelican__far" stroke-opacity=".38">
-                <path id="crankFar" d="M210 182L203 162" stroke="currentColor" stroke-width="2.2" />
-                <path id="legFar" d="M205.5 106L245 129L203 162.2" stroke="currentColor" stroke-width="6.4" />
-                <path id="footFar" d="M203 162.2l9 2M203 162.2l8 4.5M203 162.2l4.5 5.5" stroke="currentColor" stroke-width="1.9" />
-                <path id="pedalFar" d="M197 163.7h12" stroke="currentColor" stroke-width="2.6" />
-              </g>
-              <g class="pelican__wheel">
-                <circle cx="116" cy="184" r="52" stroke-width="2.4" />
-                <circle cx="116" cy="184" r="45" stroke-width="1" stroke-opacity=".28" />
-                <path d="M64 184H168M116 132V236M79.2 147.2L152.8 220.8M152.8 147.2L79.2 220.8" stroke-width="1.2" stroke-opacity=".4" />
-                <circle cx="116" cy="184" r="4" fill="#e2452a" stroke="none" />
-              </g>
-              <g class="pelican__wheel">
-                <circle cx="328" cy="184" r="52" stroke-width="2.4" />
-                <circle cx="328" cy="184" r="45" stroke-width="1" stroke-opacity=".28" />
-                <path d="M276 184H380M328 132V236M291.2 147.2L364.8 220.8M364.8 147.2L291.2 220.8" stroke-width="1.2" stroke-opacity=".4" />
-                <circle cx="328" cy="184" r="4" fill="#e2452a" stroke="none" />
-              </g>
-              <g stroke-width="2.6" stroke-opacity=".9">
-                <path d="M210 182L116 184" />
-                <path d="M210 182L172 110" />
-                <path d="M172 110L116 184" />
-                <path d="M210 182L284 124" />
-                <path d="M172 110L288 104" />
-                <path d="M288 104L284 124" />
-                <path d="M284 124L328 184" />
-                <path d="M288 104L297 91" />
-                <path d="M292 91H316" stroke-width="3.4" />
-              </g>
-              <g transform="translate(170 106) rotate(-3)">
-                <rect x="-20" y="-4.5" width="40" height="9" rx="4.5" fill="currentColor" stroke="none" />
-              </g>
-            </g>
-            <g class="pelican__bird">
-              <path d="M166 96C148 92 134 88 126 90C134 102 150 108 166 104Z" fill="currentColor" />
-              <ellipse cx="206" cy="88" rx="46" ry="30" fill="currentColor" transform="rotate(-8 206 88)" />
-              <path d="M234 70C250 64 248 46 260 38" stroke="currentColor" stroke-width="19" stroke-linecap="round" />
-              <ellipse cx="265" cy="36" rx="15" ry="13.6" fill="currentColor" transform="rotate(-16 265 36)" />
-              <path d="M280 40L353 43C342 78 302 84 280 48Z" fill="#e2452a" />
-              <path d="M277 27.5L352 34.5L350 40L277 38.2Z" fill="#cfc5b4" />
-              <circle cx="273" cy="30" r="2.6" fill="#08090b" />
-              <path d="M178 76C198 66 226 74 238 92C226 102 194 104 178 94Z" fill="#b8b0a1" />
-              <path d="M232 74C258 74 282 82 301 89L298 96C278 94 252 92 230 90Z" fill="currentColor" />
-            </g>
-            <path id="crankNear" d="M210 182L216.9 202" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-            <path id="legNear" d="M204 108L225.5 148.7L216.9 202" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-            <path id="footNear" d="M216.9 202l10 2M216.9 202l9 5M216.9 202l5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-            <path id="pedalNear" d="M210.9 203.5h12" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-          </svg>
-        </div>
-      </div>
-      <div class="colophon__bar">
-        <span>[ COLOPHON · TWO-LINK IK PELICAN SIGNATURE ]</span>
-        <button type="button" class="colophon__btn" id="pelicanBtn">RIDE ACROSS [+]</button>
       </div>
     </div>
 

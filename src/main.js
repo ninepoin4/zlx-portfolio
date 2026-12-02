@@ -48,7 +48,65 @@ const scrollTo = (target, offset = 0) => {
 };
 
 /* ------------------------------------------------------------
-   entry curtain: pelican rides the loading line, then wipes up
+/* two-link IK pedal for the opening pelican (same rig as the signature bike) */
+const bootPedal = (ride) => {
+  if (!ride) return () => {};
+  const BB = [210, 182];
+  const CR = 21;
+  const L1 = 46;
+  const L2 = 54;
+  const parts = {
+    leg: [$('.pelican__leg-n', ride), $('.pelican__leg-f', ride)],
+    crank: [$('.pelican__crank-n', ride), $('.pelican__crank-f', ride)],
+    pedal: [$('.pelican__pedal-n', ride), $('.pelican__pedal-f', ride)],
+    foot: [$('.pelican__foot-n', ride), $('.pelican__foot-f', ride)],
+  };
+  const hips = [[204, 108], [205.5, 106]];
+  const ik = (hip, fx, fy) => {
+    const dx = fx - hip[0];
+    const dy = fy - hip[1];
+    const d = Math.hypot(dx, dy) || 1;
+    const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+    const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+    const ux = dx / d;
+    const uy = dy / d;
+    return [hip[0] + a * ux + h * uy, hip[1] + a * uy - h * ux];
+  };
+  const pose = (ph, off, i) => {
+    const leg = parts.leg[i];
+    if (!leg) return;
+    const hip = hips[i];
+    const th = ph + off;
+    const fx = BB[0] + Math.cos(th) * CR;
+    const fy = BB[1] + Math.sin(th) * CR;
+    const k = ik(hip, fx, fy);
+    const p = `${fx.toFixed(1)} ${fy.toFixed(1)}`;
+    leg.setAttribute('d', `M${hip[0]} ${hip[1]}L${k[0].toFixed(1)} ${k[1].toFixed(1)}L${p}`);
+    parts.crank[i]?.setAttribute('d', `M${BB[0]} ${BB[1]}L${p}`);
+    parts.pedal[i]?.setAttribute('d', `M${(fx - 6).toFixed(1)} ${(fy + 1.5).toFixed(1)}h12`);
+    parts.foot[i]?.setAttribute('d', `M${p}l10 2M${p}l9 5M${p}l5 6`);
+  };
+
+  let raf = 0;
+  let last = 0;
+  let ph = 0;
+  const loop = (now) => {
+    const dt = last ? Math.min(64, now - last) : 16;
+    last = now;
+    ph += (dt / 1000) * Math.PI * 2 * 1.05; // one crank turn per ~0.95s
+    pose(ph, 0, 0);
+    pose(ph, Math.PI, 1);
+    raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+  return () => {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  };
+};
+
+/* ------------------------------------------------------------
+   entry curtain: the pelican crosses the screen, then the curtain wipes up
    ------------------------------------------------------------ */
 const curtainEl = $('#curtain');
 const curtainBar = $('#curtainBar');
@@ -61,6 +119,7 @@ const finishBoot = () => {
   booted = true;
   if (curtainBar) curtainBar.style.transform = 'scaleX(1)';
   if (curtainPct) curtainPct.textContent = '100';
+  document.dispatchEvent(new CustomEvent('boot:finish'));
   requestAnimationFrame(() => {
     document.body.classList.add('is-loaded');
     setTimeout(() => {
@@ -76,6 +135,8 @@ if (REDUCED) {
   const rideEl = $('#curtainRide');
   curtainEl.classList.add('is-riding');
   const rideAnim = rideEl && rideEl.getAnimations ? rideEl.getAnimations()[0] : null;
+  const stopPedal = REDUCED ? () => {} : bootPedal(rideEl);
+  document.addEventListener('boot:finish', () => stopPedal(), { once: true });
 
   let fontsDone = false;
   let rideLanded = false;
@@ -272,20 +333,78 @@ if (FINE) {
    render: 01 Archive Strip + Category Filters
    ------------------------------------------------------------ */
 const reelTrack = $('#reelTrack');
-if (reelTrack) {
-  const items = Object.entries(FILMS);
-  reelTrack.innerHTML = items.map(([slug, info], i) => `
-    <a class="reel__item" href="${BASE}media/player/${slug}.mp4" data-slug="${slug}" data-group="${info.group}" data-cursor="播放">
+const reelCard = ([slug, info], i, clone) => `
+    <a class="reel__item" href="${BASE}media/player/${slug}.mp4" data-slug="${slug}" data-group="${info.group}" data-cursor="播放"${clone ? ' aria-hidden="true" tabindex="-1"' : ''}>
       <div class="reel__poster">
         <img src="${BASE}media/poster/${slug}.jpg" alt="${info.title}" loading="lazy" decoding="async" />
+        <video class="reel__video" muted loop playsinline preload="none" data-src="${BASE}media/loop/${slug}.mp4"></video>
         <span class="reel__tag">${info.groupLabel}</span>
       </div>
       <div class="reel__meta">
         <span>${pad2(i + 1)} · <b>${info.title}</b></span>
         <span>${info.spec.split('·').pop()?.trim() || ''}</span>
       </div>
-    </a>
-  `).join('');
+    </a>`;
+
+let reelMarquee = null;
+if (reelTrack) {
+  const items = Object.entries(FILMS);
+  // two identical halves so the loop is seamless
+  reelTrack.innerHTML = items.map((it, i) => reelCard(it, i, false)).join('')
+    + items.map((it, i) => reelCard(it, i, true)).join('');
+
+  const videos = $$('.reel__video', reelTrack);
+  if (!REDUCED && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const v = entry.target;
+        const card = v.closest('.reel__item');
+        if (entry.isIntersecting) {
+          if (!v.src) v.src = v.dataset.src;
+          const run = v.play();
+          if (run && run.then) run.then(() => card?.classList.add('is-playing')).catch(() => {});
+        } else {
+          v.pause();
+          card?.classList.remove('is-playing');
+        }
+      });
+    }, { rootMargin: '0px 140px', threshold: 0.01 });
+    videos.forEach((v) => io.observe(v));
+  } else {
+    videos.forEach((v) => v.remove());
+  }
+
+  if (!REDUCED) {
+    let x = 0;
+    let half = 0;
+    let last = 0;
+    let paused = false;
+    const measure = () => { half = reelTrack.scrollWidth / 2; };
+    measure();
+    requestAnimationFrame(measure);
+    window.addEventListener('resize', measure, { passive: true });
+    reelTrack.addEventListener('pointerenter', () => { paused = true; });
+    reelTrack.addEventListener('pointerleave', () => { paused = false; });
+    const SPEED = 46; // px / second
+    const step = (now) => {
+      const dt = last ? Math.min(64, now - last) : 16;
+      last = now;
+      if (!paused && half > 0) {
+        x += (dt / 1000) * SPEED;
+        if (x >= half) x -= half;
+        reelTrack.style.transform = `translate3d(${-x.toFixed(2)}px,0,0)`;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    reelMarquee = {
+      reset() {
+        x = 0;
+        reelTrack.style.transform = 'translate3d(0,0,0)';
+        requestAnimationFrame(measure);
+      },
+    };
+  }
 }
 
 const reelFilters = $('#reelFilters');
@@ -298,6 +417,7 @@ reelFilters?.addEventListener('click', (e) => {
     const show = f === 'all' || item.dataset.group === f;
     item.classList.toggle('is-hidden', !show);
   });
+  reelMarquee?.reset();
 });
 
 /* ------------------------------------------------------------
@@ -799,83 +919,3 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') openPlayer((current - 1 + WORKS.length) % WORKS.length);
 });
 
-/* ------------------------------------------------------------
-   footer interactive colophon: two-link IK pelican cyclist
-   ------------------------------------------------------------ */
-const pelicanEngine = (() => {
-  const BB = [210, 182];
-  const CR = 21;
-  const HIP = [204, 108];
-  const HIP_F = [205.5, 106];
-  const L1 = 46;
-  const L2 = 54;
-  const el = {
-    legN: $('#legNear'),
-    crankN: $('#crankNear'),
-    pedalN: $('#pedalNear'),
-    footN: $('#footNear'),
-    legF: $('#legFar'),
-    crankF: $('#crankFar'),
-    pedalF: $('#pedalFar'),
-    footF: $('#footFar'),
-    rig: $('#pelicanRig'),
-  };
-  const ik = (hip, fx, fy) => {
-    const dx = fx - hip[0];
-    const dy = fy - hip[1];
-    const d = Math.hypot(dx, dy) || 1;
-    const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
-    const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
-    const ux = dx / d;
-    const uy = dy / d;
-    return [hip[0] + a * ux + h * uy, hip[1] + a * uy - h * ux];
-  };
-  const pose = (ph, off, leg, crank, ped, foot, hip) => {
-    if (!leg) return;
-    const th = ph + off;
-    const fx = BB[0] + Math.cos(th) * CR;
-    const fy = BB[1] + Math.sin(th) * CR;
-    const k = ik(hip, fx, fy);
-    const p = `${fx.toFixed(1)} ${fy.toFixed(1)}`;
-    leg.setAttribute('d', `M${hip[0]} ${hip[1]}L${k[0].toFixed(1)} ${k[1].toFixed(1)}L${p}`);
-    crank.setAttribute('d', `M${BB[0]} ${BB[1]}L${p}`);
-    ped.setAttribute('d', `M${(fx - 6).toFixed(1)} ${(fy + 1.5).toFixed(1)}h12`);
-    if (foot) foot.setAttribute('d', `M${p}l10 2M${p}l9 5M${p}l5 6`);
-  };
-
-  let raf = 0;
-  let last = 0;
-  let ph = 0;
-
-  const ride = () => {
-    if (!el.rig || REDUCED) return;
-    el.rig.classList.remove('is-riding');
-    void el.rig.offsetWidth;
-    el.rig.classList.add('is-riding');
-
-    if (raf) cancelAnimationFrame(raf);
-    last = performance.now();
-    const loop = (now) => {
-      const dt = Math.min(64, now - last);
-      last = now;
-      ph += (dt / 1000) * Math.PI * 2;
-      pose(ph, 0, el.legN, el.crankN, el.pedalN, el.footN, HIP);
-      pose(ph, Math.PI, el.legF, el.crankF, el.pedalF, el.footF, HIP_F);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-
-    setTimeout(() => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      el.rig.classList.remove('is-riding');
-    }, 4300);
-  };
-
-  return { ride };
-})();
-
-$('#pelicanBtn')?.addEventListener('click', () => pelicanEngine.ride());
-$('#colophon')?.addEventListener('pointerenter', () => {
-  if (!$('#pelicanRig')?.classList.contains('is-riding')) pelicanEngine.ride();
-}, { once: true });
