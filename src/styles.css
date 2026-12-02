@@ -1127,7 +1127,7 @@ body::after {
   display: flex;
   justify-content: space-between;
   gap: 18px;
-  margin: clamp(44px, 6vh, 72px) 0 16px;
+  margin: clamp(64px, 9vh, 116px) 0 18px;
   font-family: var(--mono);
   font-size: 8.5px;
   letter-spacing: 0.18em;
@@ -2110,4 +2110,11 @@ body::after {
   }
   .ch, .split-word > i, [data-reveal] { opacity: 1; transform: none !important; }
   .hero__en { opacity: 1; transform: none; }
+}
+
+/* hand-made film block, now living at the end of 01 */
+.flow__film { min-width: 0; }
+@media (max-width: 900px) {
+  .flow__hand { gap: clamp(18px, 4vh, 30px); }
+  .flow__hand-copy h3 { font-size: clamp(24px, 6.4vw, 34px); }
 }

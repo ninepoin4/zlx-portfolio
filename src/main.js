@@ -432,6 +432,23 @@ reelFilters?.addEventListener('click', (e) => {
 });
 
 /* ------------------------------------------------------------
+   hand-made film player (single click to play, native controls after)
+   ------------------------------------------------------------ */
+const filmVideo = $('.flow__video');
+const filmPlay = $('.flow__play');
+if (filmVideo && filmPlay) {
+  filmPlay.addEventListener('click', () => {
+    filmVideo.controls = true;
+    filmVideo.play().catch(() => {});
+    filmPlay.classList.add('is-off');
+  });
+  filmVideo.addEventListener('ended', () => {
+    filmVideo.controls = false;
+    filmPlay.classList.remove('is-off');
+  });
+}
+
+/* ------------------------------------------------------------
    render: 02 Systems, Lab, Stats & 03 CV
    ------------------------------------------------------------ */
 const FIGURES = {
