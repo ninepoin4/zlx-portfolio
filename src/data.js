@@ -55,13 +55,7 @@ export const FILMS = {
     groupLabel: '详情页',
     note: '发丝遮挡耳饰的动态恢复测试，保证拨发瞬间珠宝重新显现的形貌一致。',
   },
-  'w-drama': {
-    title: '木梳',
-    spec: 'NARRATIVE · 43s',
-    group: 'talk',
-    groupLabel: '口播/剧情',
-    note: '43 秒剧情向多镜头串联，统一跨场次人物面貌与暖调打光。',
-  },
+
   'w-product-talk': {
     title: '金丝',
     spec: 'VOICEOVER · 25s',
@@ -76,20 +70,8 @@ export const FILMS = {
     groupLabel: '口播/剧情',
     note: '口播节奏与花字卡片对齐模板，针对首饰近景做动态焦点切换。',
   },
-  'w-talk-b': {
-    title: '近身',
-    spec: 'VOICEOVER · 25s',
-    group: 'talk',
-    groupLabel: '口播/剧情',
-    note: '中近景人物口播测试，校验口型同步与背景景深呼吸感。',
-  },
-  'w-talk-c': {
-    title: '领口',
-    spec: 'VOICEOVER · 25s',
-    group: 'talk',
-    groupLabel: '口播/剧情',
-    note: '针对项链佩戴场景的半身构图模板，自动匹配锁骨区域字幕安全区。',
-  },
+
+
   'w-ring': {
     title: '环光',
     spec: 'RING MACRO · 15s',
@@ -103,7 +85,28 @@ export const FILMS = {
     group: 'brand',
     groupLabel: '人物变妆',
     note: '素颜自拍一镜到底 6 个动作，4.5 秒硬切压在 BGM 的 drop 上，后半段换成全妆模特光；项链链节与珠位逐点验证不漂。',
+  },  'w-strand': {
+    title: '珠串',
+    spec: 'VOICEOVER · 35s',
+    group: 'talk',
+    groupLabel: '口播/剧情',
+    note: '珍珠手串单品类口播：手部托珠做质感特写，再上手腕验证珠径与腕围比例；白光灯箱下珠光层次与孔位在运动帧里保持稳定。',
   },
+  'w-ugc': {
+    title: '链话',
+    spec: 'UGC VOICEOVER · 19s',
+    group: 'talk',
+    groupLabel: '口播/剧情',
+    note: '素人自拍机位的一镜口播，窗边自然光；小画幅里也要保住心形珍珠吊坠的链节顺序与金属高光，成片按平台原生感调色。',
+  },
+  'w-store': {
+    title: '店播',
+    spec: 'STORE VOICEOVER · 29s',
+    group: 'talk',
+    groupLabel: '口播/剧情',
+    note: '线下门店实景口播：走位带出专柜与品牌墙，再切手部试戴特写。同一人跨六个机位保持一致，可直接用于本地商家投放。',
+  },
+
 };
 
 export const WORKS = [
