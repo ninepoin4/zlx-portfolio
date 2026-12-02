@@ -746,6 +746,79 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
 .is-in .split-word > i { transform: translateY(0); }
 
 /* ============================================================
+   ambient beds — grain, hairline grid and slow drifting light for
+   the sections that carry no photography
+   ============================================================ */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.works-sec::before,
+.systems::before,
+.about::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--surface-fg) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--surface-fg) 7%, transparent) 1px, transparent 1px);
+  background-size: 108px 108px;
+  background-position: -1px -1px;
+  -webkit-mask-image: radial-gradient(125% 72% at 50% 42%, #000 0%, transparent 76%);
+  mask-image: radial-gradient(125% 72% at 50% 42%, #000 0%, transparent 76%);
+}
+
+.works-sec::after,
+.systems::after,
+.about::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: min(64vw, 820px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(120px);
+  opacity: 0.3;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--red) 58%, transparent), transparent 68%);
+  animation: ambient-drift 34s var(--ease) infinite alternate;
+}
+.works-sec::after { top: -8%; right: -16%; }
+.systems::after {
+  bottom: -14%;
+  left: -18%;
+  opacity: 0.22;
+  background: radial-gradient(circle at 50% 50%, #4f78a8, transparent 66%);
+}
+.about::after { top: 22%; right: -20%; opacity: 0.2; }
+
+.works-sec > .wrap,
+.systems > .wrap,
+.about > .wrap { position: relative; z-index: 1; }
+
+@keyframes ambient-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-7%, 5%, 0) scale(1.14); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .works-sec::after,
+  .systems::after,
+  .about::after { animation: none; }
+}
+
+/* ============================================================
    01 works (pairs with 3D floating WebGL slate on desktop)
    ============================================================ */
 .works-sec {

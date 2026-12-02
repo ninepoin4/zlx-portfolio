@@ -689,7 +689,7 @@ function updateScrollChoreography() {
     paperMix = manualPaper ? 1 : 0;
   } else if (systemsSec) {
     const r = systemsSec.getBoundingClientRect();
-    const enter = Math.min(1, Math.max(0, (vh * 0.78 - r.top) / (vh * 0.48)));
+    const enter = Math.min(1, Math.max(0, (vh * 0.56 - r.top) / (vh * 0.34)));
     const exit = Math.min(1, Math.max(0, (r.bottom - vh * 0.25) / (vh * 0.45)));
     paperMix = Math.min(enter, exit);
   }
