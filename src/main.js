@@ -215,7 +215,20 @@ function splitChars(el) {
 /* ------------------------------------------------------------
    WebGL persistent stage + HUD toggles (Loupe + Surface Mode)
    ------------------------------------------------------------ */
-const stage = createStage($('#gl'), { reduced: REDUCED });
+let stage = null;
+try {
+  stage = createStage($('#gl'), { reduced: REDUCED });
+} catch (err) {
+  console.warn('[stage] webgl stage unavailable', err);
+}
+
+// if the 3D stage never came up, fall back to the pre-rendered ribbon loop
+if (!stage) {
+  const hero = $('.hero');
+  const fallback = $('#stageFallback');
+  hero?.classList.add('is-fallback');
+  if (fallback && !REDUCED) fallback.play().catch(() => {});
+}
 
 let loupeOn = false;
 const loupeBtn = $('#loupeToggle');
@@ -270,13 +283,13 @@ const setActiveFilm = (index, playVideo = true) => {
   const poster = `${BASE}media/poster/${w.slug}.jpg`;
   const loopSrc = `${BASE}media/loop/${w.slug}.mp4`;
   if (stage) {
-    stage.setAccent(w.accent || '#e2452a');
+    stage?.setAccent(w.accent || '#e2452a');
     if (playVideo && slateVideo.dataset.slug !== w.slug) {
       slateVideo.dataset.slug = w.slug;
       slateVideo.src = loopSrc;
       slateVideo.play().catch(() => {});
     }
-    stage.setSlateMedia(poster, playVideo ? slateVideo : null);
+    stage?.setSlateMedia(poster, playVideo ? slateVideo : null);
   }
 };
 
@@ -299,7 +312,7 @@ WORKS.forEach((w, i) => {
 
 // Preload all 4 featured posters into GPU texture cache and bind first poster
 if (stage) {
-  stage.preloadPosters(WORKS.map((w) => `${BASE}media/poster/${w.slug}.jpg`));
+  stage?.preloadPosters(WORKS.map((w) => `${BASE}media/poster/${w.slug}.jpg`));
 }
 setActiveFilm(0, false);
 
@@ -800,6 +813,23 @@ function updateScrollChoreography() {
     });
   }
 }
+
+/* slow drift for the nebula backdrops */
+const skyShots = $$('.sky__img').map((img) => ({ img, host: img.closest('.sky') })).filter((s) => s.host);
+const updateSkies = () => {
+  if (!skyShots.length) return;
+  const vh = window.innerHeight;
+  skyShots.forEach(({ img, host }) => {
+    if (!img.offsetParent) return;
+    const r = host.getBoundingClientRect();
+    if (r.bottom < -240 || r.top > vh + 240) return;
+    const p = (r.top + r.height / 2 - vh / 2) / (vh || 1);
+    img.style.transform = `translate3d(0, ${(-p * 6).toFixed(2)}%, 0) scale(1.04)`;
+  });
+};
+window.addEventListener('scroll', updateSkies, { passive: true });
+window.addEventListener('resize', updateSkies, { passive: true });
+requestAnimationFrame(updateSkies);
 
 window.addEventListener('scroll', updateScrollChoreography, { passive: true });
 window.addEventListener('resize', updateScrollChoreography, { passive: true });

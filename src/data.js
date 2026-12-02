@@ -141,16 +141,6 @@ export const WORKS = [
     desc: '珠宝详情页 15 秒标准流水线输出：珠纹金圈与梯方钻切割面稳定不糊，成片素材留存任务目录，后续换款仅替换后期包装模板即可批量交付。',
   },
   {
-    slug: 'w-detail-c',
-    title: '留白',
-    spec: 'OBJECT TRACKING · 15s',
-    cat: '详情页模板',
-    dur: 15,
-    year: 2026,
-    accent: '#c9935b',
-    desc: '大景别人物转头场景下，小体积耳饰通常会在运动模糊中丢失或闪烁。这条片子重点稳住了耳坠高光与轮廓追踪，直接用于详情页主图视频。',
-  },
-  {
     slug: 'w-ring',
     title: '环光',
     spec: 'RING MACRO · 15s',
@@ -160,16 +150,7 @@ export const WORKS = [
     accent: '#c98b9c',
     desc: '一枚戒指撑起 15 秒：手是唯一主体，脸全程不入画。五个固定手势套到肩侧举戒、掌心托戒、手握条纹玻璃杯三种持有方式，最后落在珠面微距；软光与硬光各跑一版做对照，戒臂细边和钻簇星芒都不塌。',
   },
-  {
-    slug: 'w-swap',
-    title: '变妆',
-    spec: 'LOOK CHANGE · 13s',
-    cat: '人物变妆',
-    dur: 13,
-    year: 2026,
-    accent: '#b08a6a',
-    desc: '前半段素颜自拍一镜到底 6 个动作，4.5 秒处硬切压在 BGM 的 drop 上，后半段换成全妆黑外套的模特光。同房间、同机位、只换状态，项链的链节间距与吊坠位置在切换前后逐点对齐。',
-  },
+
 ];
 
 export const WORKBENCH_ZONES = {
