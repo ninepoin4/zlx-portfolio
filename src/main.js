@@ -515,26 +515,27 @@ const FIGURES = {
 
 const sysGrid = $('#sysGrid');
 SYSTEMS.forEach((s) => {
-  const el = document.createElement('article');
-  el.className = 'sys-card' + (s.main ? ' sys-card--main' : '');
+  const el = document.createElement('a');
+  el.className = 'sys-card';
+  el.href = s.url;
+  el.target = '_blank';
+  el.rel = 'noopener noreferrer';
   el.innerHTML = `
-    <div class="sys-card__top">
-      <span class="sys-card__no">${s.no}</span>
-      <span class="sys-card__en">${s.en}</span>
+    <div class="sys-card__shot">
+      <img src="${BASE}media/sys/${s.shot}.webp" alt="${s.name} 的 GitHub README 截图" width="1200" height="745" loading="lazy" decoding="async" />
     </div>
-    <h3 class="sys-card__name">${s.name}</h3>
-    <p class="sys-card__desc">${s.desc}</p>
-    <button type="button" class="sys-card__note-btn" aria-expanded="false">[ 架构要点 + ]</button>
-    <div class="sys-card__note">${s.archNote}</div>
-    <div class="sys-card__fig">${FIGURES[s.fig] || ''}</div>
-    <div class="sys-card__tags">${s.tags.map((t) => `<span>${t}</span>`).join('')}</div>`;
-  const btn = el.querySelector('.sys-card__note-btn');
-  const note = el.querySelector('.sys-card__note');
-  btn.addEventListener('click', () => {
-    const open = note.classList.toggle('is-open');
-    btn.setAttribute('aria-expanded', String(open));
-    btn.textContent = open ? '[ 收起架构要点 - ]' : '[ 架构要点 + ]';
-  });
+    <div class="sys-card__body">
+      <div class="sys-card__top">
+        <span class="sys-card__no">${s.no}</span>
+        <span class="sys-card__en">${s.en}</span>
+      </div>
+      <h3 class="sys-card__name">${s.name}</h3>
+      <p class="sys-card__desc">${s.desc}</p>
+      <div class="sys-card__tags">
+        ${s.tags.map((t) => `<span>${t}</span>`).join('')}
+        <span class="sys-card__link">${s.link} ↗</span>
+      </div>
+    </div>`;
   sysGrid.appendChild(el);
 });
 
