@@ -648,7 +648,7 @@ const io = new IntersectionObserver((entries) => {
   });
 }, { rootMargin: '0px 0px -2% 0px', threshold: 0.01 });
 
-$$('.statement__text, .about__big, .reel-claim__txt').forEach((el) => {
+$$('.statement__text, .about__big, .reel-claim__txt, .hand-sec__lead').forEach((el) => {
   splitChars(el);
   io.observe(el);
 });
