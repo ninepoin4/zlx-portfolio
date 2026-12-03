@@ -2167,22 +2167,28 @@ body::after {
 }
 .sys-card__shot {
   position: relative;
-  aspect-ratio: 1206 / 674;
-  overflow: hidden;
-  background: #fff;
+  padding: clamp(10px, 1.1vw, 16px);
+  background: var(--surface-bg);
   border-bottom: 1px solid var(--surface-line);
   isolation: isolate;
 }
 .sys-card__shot img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 1206 / 674;
   object-fit: cover;
   object-position: top center;
-  transition: transform 0.9s var(--ease), filter 0.5s ease;
+  border: 1px solid color-mix(in srgb, var(--surface-fg) 24%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--surface-fg) 6%, transparent);
+  transition: filter 0.5s ease, border-color 0.4s ease;
   filter: saturate(0.96);
 }
-.sys-card:hover .sys-card__shot img { transform: scale(1.02); filter: saturate(1); }
+.sys-card:hover .sys-card__shot img {
+  filter: saturate(1);
+  border-color: color-mix(in srgb, var(--surface-fg) 42%, transparent);
+}
+.sys-card--static .sys-card__tags .sys-card__link { color: var(--surface-dim-2); }
 .sys-card__body {
   display: flex;
   flex-direction: column;

@@ -515,14 +515,16 @@ const FIGURES = {
 
 const sysGrid = $('#sysGrid');
 SYSTEMS.forEach((s) => {
-  const el = document.createElement('a');
-  el.className = 'sys-card';
-  el.href = s.url;
-  el.target = '_blank';
-  el.rel = 'noopener noreferrer';
+  const el = document.createElement(s.url ? 'a' : 'article');
+  el.className = 'sys-card' + (s.url ? '' : ' sys-card--static');
+  if (s.url) {
+    el.href = s.url;
+    el.target = '_blank';
+    el.rel = 'noopener noreferrer';
+  }
   el.innerHTML = `
     <div class="sys-card__shot">
-      <img src="${BASE}media/sys/${s.shot}.webp" alt="${s.name} 的 GitHub README 截图" width="1200" height="745" loading="lazy" decoding="async" />
+      <img src="${BASE}media/sys/${s.shot}.webp" alt="${s.name} 的 GitHub README 截图" width="1206" height="674" loading="lazy" decoding="async" />
     </div>
     <div class="sys-card__body">
       <div class="sys-card__top">
@@ -533,7 +535,7 @@ SYSTEMS.forEach((s) => {
       <p class="sys-card__desc">${s.desc}</p>
       <div class="sys-card__tags">
         ${s.tags.map((t) => `<span>${t}</span>`).join('')}
-        <span class="sys-card__link">${s.link} ↗</span>
+        <span class="sys-card__link">${s.link}${s.url ? ' ↗' : ''}</span>
       </div>
     </div>`;
   sysGrid.appendChild(el);
