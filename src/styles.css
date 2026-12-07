@@ -563,6 +563,14 @@ body.is-loupe .cursor { opacity: 0 !important; }
 .ch:nth-child(7) { transition-delay: 0.28s; }
 body.is-loaded .ch { transform: translateY(0); }
 
+/* hero word swap — 视频 → 图像 → 流程 → 项目 → 工具 */
+.hero__swap {
+  display: inline-block;
+  transition: transform 0.34s var(--ease-io), opacity 0.28s ease;
+}
+.hero__swap.is-out { transform: translateY(-0.9em); opacity: 0; }
+.hero__swap.is-pre { transition: none; transform: translateY(0.9em); opacity: 0; }
+
 .hero__en {
   margin-top: 18px;
   font-family: var(--serif-en);

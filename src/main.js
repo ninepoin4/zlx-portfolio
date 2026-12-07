@@ -655,7 +655,7 @@ $$('.statement__text, .about__big, .reel-claim__txt, .hand-sec__lead').forEach((
   splitChars(el);
   io.observe(el);
 });
-$('.sec-head, .work__row, .sys-card, .stat, .cv li, .about__portrait, .bench__pane').forEach((el) => {
+$$('.sec-head, .work__row, .sys-card, .stat, .cv li, .about__portrait, .bench__pane').forEach((el) => {
   el.setAttribute('data-reveal', '');
   io.observe(el);
 });
@@ -875,3 +875,50 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') openPlayer((current - 1 + WORKS.length) % WORKS.length);
 });
 
+/* ------------------------------------------------------------
+   hero word swap — 视频 每 1.5s 换成 图像 / 流程 / 项目 / 工具
+   ------------------------------------------------------------ */
+const heroSwapEls = $$('.hero__swap');
+const heroSwapWords = ['视频', '图像', '流程', '项目', '工具'];
+const heroTitle = document.querySelector('.hero__title');
+if (heroSwapEls.length === 2 && heroTitle && !REDUCED) {
+  let heroSwapIndex = 0;
+  let heroSwapTimer = null;
+  let heroSwapBusy = false;
+
+  const swapStep = () => {
+    if (heroSwapBusy || document.hidden) return;
+    heroSwapBusy = true;
+    heroSwapEls.forEach((el) => el.classList.add('is-out'));
+    window.setTimeout(() => {
+      heroSwapIndex = (heroSwapIndex + 1) % heroSwapWords.length;
+      const word = heroSwapWords[heroSwapIndex];
+      heroSwapEls.forEach((el, i) => {
+        el.textContent = word[i] || '';
+        el.classList.remove('is-out');
+        el.classList.add('is-pre');
+      });
+      void heroSwapEls[0].offsetWidth;
+      heroSwapEls.forEach((el) => el.classList.remove('is-pre'));
+      heroSwapBusy = false;
+    }, 340);
+  };
+
+  const startSwap = () => {
+    if (heroSwapTimer) return;
+    heroSwapTimer = window.setInterval(swapStep, 1500);
+  };
+  const stopSwap = () => {
+    window.clearInterval(heroSwapTimer);
+    heroSwapTimer = null;
+  };
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => (entries[0].isIntersecting ? startSwap() : stopSwap()),
+      { threshold: 0.2 }
+    ).observe(heroTitle);
+  } else {
+    startSwap();
+  }
+}
