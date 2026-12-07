@@ -655,7 +655,7 @@ $$('.statement__text, .about__big, .reel-claim__txt, .hand-sec__lead').forEach((
   splitChars(el);
   io.observe(el);
 });
-$$('.sec-head, .work__row, .sys-card, .stat, .cv li, .about__portrait').forEach((el) => {
+$('.sec-head, .work__row, .sys-card, .stat, .cv li, .about__portrait, .bench__pane').forEach((el) => {
   el.setAttribute('data-reveal', '');
   io.observe(el);
 });

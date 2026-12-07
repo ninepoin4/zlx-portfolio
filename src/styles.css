@@ -2214,3 +2214,64 @@ body::after {
 @media (max-width: 900px) {
   .sys-card__shot { aspect-ratio: 1200 / 780; }
 }
+
+/* ============================================================
+   Workbench spread — 影像交付 · 工作台
+   ============================================================ */
+.bench {
+  margin-top: clamp(44px, 6.4vh, 84px);
+  padding-top: clamp(18px, 2.4vh, 30px);
+  border-top: 1px solid var(--surface-line);
+}
+.bench__bar {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 24px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--surface-dim);
+}
+.bench__bar-meta { color: color-mix(in srgb, var(--surface-fg) 46%, transparent); }
+.bench__pair {
+  margin-top: clamp(14px, 2.2vh, 24px);
+  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1vw, 16px);
+}
+.bench__pane {
+  position: relative; display: block; overflow: hidden;
+  border: 1px solid var(--surface-line-strong);
+  background: #f2eee6;
+  transition: border-color 0.4s ease;
+}
+.bench__pane img {
+  display: block; width: 100%; height: auto;
+  transition: filter 0.5s ease;
+}
+.bench__pane:hover { border-color: color-mix(in srgb, var(--surface-fg) 46%, transparent); }
+.bench__pane:nth-child(2) { transition-delay: 110ms; }
+.bench__pane:hover img { filter: brightness(1.02) saturate(1.03); }
+.bench__no {
+  position: absolute; left: 0; bottom: 0;
+  padding: 7px 10px 6px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--bone);
+  background: rgba(8, 9, 11, 0.86);
+  border-top: 1px solid var(--surface-line);
+  border-right: 1px solid var(--surface-line);
+}
+.bench__cap {
+  margin-top: clamp(12px, 1.8vh, 18px);
+  display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
+  font-size: clamp(12.5px, 1vw, 14px);
+  color: var(--surface-dim);
+}
+.bench__link {
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--surface-accent); text-decoration: none; white-space: nowrap;
+  border-bottom: 1px solid color-mix(in srgb, var(--surface-accent) 40%, transparent);
+  padding-bottom: 2px;
+  transition: color 0.35s ease, border-color 0.35s ease;
+}
+.bench__link:hover { color: var(--surface-fg); border-color: var(--surface-line-strong); }
+
+@media (max-width: 760px) {
+  .bench__pair { grid-template-columns: 1fr; }
+  .bench__bar { flex-direction: column; gap: 6px; }
+  .bench__cap { flex-direction: column; gap: 10px; }
+}
