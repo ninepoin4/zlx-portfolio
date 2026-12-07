@@ -623,8 +623,8 @@ export function createStage(canvas, opts = {}) {
     const halfH0 = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
     const halfW0 = halfH0 * camera.aspect;
     const heroX = isDesktop ? 0.38 * halfW0 : 0.0;
-    const heroY = isDesktop ? 0.04 : -0.6;
-    const heroScale = isDesktop ? Math.min(1.0, halfW0 * 0.22) : 0.5;
+    const heroY = isDesktop ? 0.04 : -1.02;
+    const heroScale = isDesktop ? Math.min(1.0, halfW0 * 0.22) : 0.46;
 
     const hp = scrollState.heroProgress;
     const fp = scrollState.filmProgress;
@@ -709,8 +709,8 @@ export function createStage(canvas, opts = {}) {
   };
 
   if (reduced) {
-    heroGroup.position.set(w >= 900 ? Math.min(1.85, camera.aspect * 1.14) : 0.12, w >= 900 ? 0.08 : -0.6, 0);
-    heroGroup.scale.setScalar(w >= 900 ? 1.0 : 0.5);
+    heroGroup.position.set(w >= 900 ? Math.min(1.85, camera.aspect * 1.14) : 0.12, w >= 900 ? 0.08 : -1.02, 0);
+    heroGroup.scale.setScalar(w >= 900 ? 1.0 : 0.46);
     camera.lookAt(0, 0, 0);
     renderOnce();
   } else {
