@@ -2055,7 +2055,7 @@ body::after {
   .nav { grid-template-columns: 1fr auto; padding: 16px var(--pad); }
   .nav__menu, .nav__en, .nav__clock, .edge, .cursor, .hero__stage-meta { display: none; }
   .hero__content { padding-top: 90px; }
-  .hero__body { max-width: 100%; margin-top: 18vh; }
+  .hero__body { max-width: 100%; }
   .hero__foot { grid-template-columns: 1fr; gap: 18px; }
   .hero__scroll { display: none; }
   .hero__count { justify-content: flex-start; }
@@ -2469,4 +2469,117 @@ body::after {
 }
 .sys-card:hover .sys-card__shot img {
   filter: saturate(0.96) contrast(1.03) brightness(1);
+}
+
+/* ============================================================
+   HERO FILL — 导语删掉后首屏只剩标题，改为「上信息条 / 中标题 / 下账本」
+   三段式，并把 01–03 的发丝网格与红色氛围引进首屏，去掉空旷感。
+   ============================================================ */
+
+/* ① 首屏也铺发丝网格 + 极淡的红色氛围，与下方区块连成一套底纹 */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.62;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--surface-fg) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--surface-fg) 7%, transparent) 1px, transparent 1px);
+  background-size: 108px 108px;
+  background-position: -1px -1px;
+  -webkit-mask-image: radial-gradient(120% 78% at 38% 46%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(120% 78% at 38% 46%, #000 0%, transparent 78%);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -12%;
+  left: -14%;
+  width: min(56vw, 700px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(150px);
+  opacity: 0.11;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--red) 54%, transparent), transparent 68%);
+  animation: ambient-drift 34s var(--ease) infinite alternate;
+}
+.hero__content { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .hero::after { animation: none; }
+}
+
+/* ② 顶部信息条：四格规格，替代被删掉的导语 */
+.hero__meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 32px);
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--surface-line);
+}
+.hero__meta div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-left: 14px;
+  border-left: 1px solid var(--surface-line);
+}
+.hero__meta div:first-child { padding-left: 0; border-left: 0; }
+.hero__meta dt {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  color: var(--surface-dim);
+}
+.hero__meta dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(15px, 1.22vw, 19px);
+  line-height: 1.4;
+  letter-spacing: -0.006em;
+  color: color-mix(in srgb, var(--surface-fg) 88%, transparent);
+}
+
+/* ③ 标题垂直居中：不再贴底，和右侧 3D 主体同一水平线 */
+.hero__body { margin-top: 0; }
+
+/* ④ 底部账本：三个数字放大并左对齐，用发丝线分栏 */
+.hero__foot {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+.hero__count {
+  gap: 0;
+  align-items: stretch;
+}
+.hero__count span {
+  align-items: flex-start;
+  gap: 8px;
+  padding: 2px clamp(18px, 2.2vw, 34px) 0;
+  border-left: 1px solid var(--surface-line);
+}
+.hero__count span:first-child { padding-left: 0; border-left: 0; }
+.hero__count b {
+  font-size: clamp(30px, 3.1vw, 46px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.hero__count span:first-child b { color: var(--surface-accent); }
+.hero__scroll { margin-left: 0; }
+.hero__scroll span { order: 2; }
+
+@media (max-width: 900px) {
+  .hero__meta { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+  .hero__meta div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .hero__meta dd { font-size: 15px; }
+  .hero__count b { font-size: clamp(26px, 7vw, 34px); }
+  .hero__count span { padding: 2px 16px 0; }
+  /* 手机：标题紧跟信息条，把下面的空档让给 3D 主体 */
+  .hero__content { justify-content: flex-start; }
+  .hero__body { margin-top: clamp(24px, 5vh, 48px); }
+  .hero__foot { margin-top: auto; }
 }
