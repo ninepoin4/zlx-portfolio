@@ -299,9 +299,7 @@ WORKS.forEach((w, i) => {
       <span class="work__no">${pad2(i + 1)}</span>
       <span class="work__main">
         <span class="work__title">${w.title}<em>${w.spec}</em></span>
-        <span class="work__sub">${w.desc}</span>
       </span>
-      <span class="work__cat">${w.cat}</span>
       <span class="work__len">${fmtDur(w.dur)}</span>
       <span class="work__arrow">↗</span>
     </a>`;

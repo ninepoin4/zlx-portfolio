@@ -593,15 +593,8 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
   padding-top: 18px;
   border-top: 1px solid var(--surface-line);
 }
-.hero__lede {
-  font-size: 13px;
-  line-height: 1.95;
-  color: var(--surface-dim);
-  max-width: 48ch;
-}
-.hero__lede b { color: var(--surface-fg); font-weight: 500; }
-
 .hero__scroll {
+  margin-left: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -891,23 +884,6 @@ body::after {
 }
 .work__row:hover .work__title { transform: translateX(10px); }
 .work__row:hover .work__title em { color: var(--surface-accent); }
-.work__sub {
-  font-size: 12px;
-  color: var(--surface-dim);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.work__cat {
-  font-family: var(--mono);
-  font-size: 8.5px;
-  letter-spacing: 0.14em;
-  color: var(--surface-dim);
-  border: 1px solid var(--surface-line);
-  padding: 4px 9px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
 .work__len {
   font-family: var(--mono);
   font-size: 9.5px;
@@ -2090,7 +2066,7 @@ body::after {
   .sec-head { grid-template-columns: 1fr; gap: 10px; }
   .sec-note { grid-column: 1; }
   .work__row { grid-template-columns: 32px minmax(0, 1fr) 52px; gap: 10px; }
-  .work__cat, .work__arrow, .work__title em { display: none; }
+  .work__arrow, .work__title em { display: none; }
   .flow__claim, .flow__hand, .sys-grid, .lab, .lab__list, .about__cols, .cv li { grid-template-columns: 1fr; }
   .about__portrait { grid-row: auto; max-width: 340px; }
   .stats { grid-template-columns: 1fr 1fr; }
@@ -2290,16 +2266,7 @@ body::after {
    这里补一档 17–21px 的「导语」，正文统一 15.5–16px，标签 9.5–11px。
    ============================================================ */
 
-/* ① 导语档：首屏导语由 13px 正文字号升为衬线导语 */
-.hero__lede {
-  font-family: var(--serif);
-  font-size: clamp(17px, 1.42vw, 21px);
-  line-height: 1.7;
-  letter-spacing: -0.004em;
-  max-width: 40em;
-  color: color-mix(in srgb, var(--surface-fg) 78%, transparent);
-  text-wrap: pretty;
-}
+/* ① 导语档：首屏标题下方不再排导语，负空间留给 3D 主体 */
 
 /* ② 正文：13 / 13.5 / 12.5 → 15.5 / 16 */
 .about__body p {
@@ -2316,22 +2283,17 @@ body::after {
 .bench__cap { font-size: 15px; line-height: 1.7; }
 .cv__note { font-size: 15px; line-height: 1.8; }
 .player__desc { font-size: 15px; line-height: 1.85; }
-.work__sub { font-size: 14.5px; line-height: 1.6; }
 
 /* ============================================================
-   P0-4 作品行：不再用「…」截断说明，放到两到三行说完
+   P0-4 作品行：只留序号 / 片名 / 时长，去掉说明与分类小注
    ============================================================ */
 .works { max-width: min(880px, 63vw); }
-.work__sub {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  white-space: normal;
-  overflow: hidden;
-  text-overflow: clip;
-  max-width: 44em;
-  color: color-mix(in srgb, var(--surface-fg) 58%, transparent);
+.work__row { grid-template-columns: 44px minmax(0, 1fr) 28px 64px; }
+.work__main { gap: 0; }
+.work__arrow { order: 0; }
+.work__len { order: 1; }
+@media (max-width: 860px) {
+  .work__row { grid-template-columns: 32px minmax(0, 1fr) 52px; }
 }
 
 /* ============================================================
@@ -2454,7 +2416,6 @@ body::after {
 .reel__meta { font-size: 10.5px; }
 .reel__tag { font-size: 9px; }
 .work__no, .work__len { font-size: 10.5px; }
-.work__cat { font-size: 9.5px; padding: 5px 10px; }
 .work__title em { font-size: 9.5px; }
 .sys-card__no { font-size: 10.5px; }
 .sys-card__en { font-size: 9.5px; }
