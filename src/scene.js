@@ -622,9 +622,9 @@ export function createStage(canvas, opts = {}) {
     const showSlate3D = w >= 960;
     const halfH0 = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
     const halfW0 = halfH0 * camera.aspect;
-    const heroX = isDesktop ? 0.38 * halfW0 : 0.08;
-    const heroY = isDesktop ? 0.04 : 0.72;
-    const heroScale = isDesktop ? Math.min(1.0, halfW0 * 0.22) : 0.66;
+    const heroX = isDesktop ? 0.38 * halfW0 : 0.0;
+    const heroY = isDesktop ? 0.04 : -0.3;
+    const heroScale = isDesktop ? Math.min(1.0, halfW0 * 0.22) : 0.5;
 
     const hp = scrollState.heroProgress;
     const fp = scrollState.filmProgress;

@@ -109,7 +109,7 @@ const bootPedal = (ride) => {
 const curtainEl = $('#curtain');
 const curtainBar = $('#curtainBar');
 const curtainPct = $('#curtainPct');
-const RIDE_MS = REDUCED ? 0 : 2400;
+const RIDE_MS = REDUCED || window.__skipRide ? 0 : 1600;
 
 let booted = false;
 const finishBoot = () => {
@@ -126,7 +126,7 @@ const finishBoot = () => {
   });
 };
 
-if (REDUCED) {
+if (REDUCED || window.__skipRide) {
   finishBoot();
 } else if (curtainEl) {
   const rideStart = window.__rideStart || performance.now();
@@ -803,7 +803,7 @@ const fillPlayer = (item, idxLabel, durLabel) => {
   document.body.classList.add('is-locked');
   if (lenis) lenis.stop();
   playerVideo.play().catch(() => {});
-  if (playerToggle) playerToggle.textContent = '⏸';
+  if (playerToggle) playerToggle.dataset.state = 'pause';
 };
 
 const openPlayer = (i) => {
@@ -856,8 +856,8 @@ playerVideo?.addEventListener('timeupdate', () => {
   if (!playerVideo.duration || !playerBar) return;
   playerBar.style.width = `${(playerVideo.currentTime / playerVideo.duration) * 100}%`;
 });
-playerVideo?.addEventListener('play', () => { if (playerToggle) playerToggle.textContent = '⏸'; });
-playerVideo?.addEventListener('pause', () => { if (playerToggle) playerToggle.textContent = '▶'; });
+playerVideo?.addEventListener('play', () => { if (playerToggle) playerToggle.dataset.state = 'pause'; });
+playerVideo?.addEventListener('pause', () => { if (playerToggle) playerToggle.dataset.state = 'play'; });
 playerToggle?.addEventListener('click', () => {
   if (playerVideo.paused) playerVideo.play().catch(() => {});
   else playerVideo.pause();

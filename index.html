@@ -93,13 +93,22 @@
   (function () {
     var c = document.getElementById('curtain');
     if (!c || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // second visit in the same tab: skip the ride, boot straight to content
+    try {
+      if (sessionStorage.getItem('zlx-intro') === '1') {
+        c.style.display = 'none';
+        window.__skipRide = true;
+        return;
+      }
+      sessionStorage.setItem('zlx-intro', '1');
+    } catch (e) { /* private mode: keep the ride */ }
     window.__rideStart = performance.now();
     var ride = document.getElementById('curtainRide');
     if (ride) { void ride.offsetWidth; } // flush the start pose so the transition actually runs
     c.classList.add('is-riding');
     var bar = document.getElementById('curtainBar');
     if (bar) {
-      bar.style.transition = 'transform 2400ms cubic-bezier(.4,.02,.3,1)';
+      bar.style.transition = 'transform 1600ms cubic-bezier(.4,.02,.3,1)';
       void bar.offsetWidth;
       bar.style.transform = 'scaleX(1)';
     }
@@ -409,7 +418,10 @@
     <div class="player__stage">
       <video id="playerVideo" playsinline preload="none"></video>
       <div class="player__bar"><i id="playerBar"></i></div>
-      <button class="player__toggle" id="playerToggle" type="button" aria-label="播放/暂停">⏸</button>
+      <button class="player__toggle" id="playerToggle" type="button" aria-label="播放/暂停" data-state="pause">
+        <svg class="player__ico player__ico--pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="6.4" width="2.6" height="11.2" rx="1.3" fill="currentColor"/><rect x="13.4" y="6.4" width="2.6" height="11.2" rx="1.3" fill="currentColor"/></svg>
+        <svg class="player__ico player__ico--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.4v11.2L18 12z" fill="currentColor"/></svg>
+      </button>
     </div>
     <aside class="player__meta">
       <p class="player__idx" id="playerIdx">01 / 04</p>

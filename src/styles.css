@@ -233,14 +233,14 @@ body.is-loaded .stage-gl { opacity: 1; }
   will-change: transform;
 }
 .curtain.is-riding .curtain__ride {
-  animation: ride-cross 2400ms linear both;
+  animation: ride-cross 1600ms linear both;
 }
 @keyframes ride-cross {
   from { transform: translate3d(-30vw, -50%, 0); }
   to { transform: translate3d(100vw, -50%, 0); }
 }
 .curtain.is-riding .curtain__bar i {
-  animation: bar-fill 2400ms cubic-bezier(0.4, 0.02, 0.3, 1) both;
+  animation: bar-fill 1600ms cubic-bezier(0.4, 0.02, 0.3, 1) both;
 }
 @keyframes bar-fill {
   from { transform: scaleX(0); }
@@ -580,7 +580,7 @@ body.is-loaded .ch { transform: translateY(0); }
   color: var(--surface-dim);
   opacity: 0;
   transform: translateY(10px);
-  transition: opacity 0.9s ease 0.35s, transform 1s var(--ease) 0.35s;
+  transition: opacity 1.15s ease 0.35s, transform 1.15s var(--ease) 0.35s;
 }
 body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
 
@@ -743,12 +743,12 @@ body.is-loaded .hero__en { opacity: 1; transform: translateY(0); }
   color: var(--surface-dim);
 }
 
-.split-word { display: inline-block; overflow: hidden; vertical-align: top; }
+.split-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; }
 .split-word > i {
   display: inline-block;
   font-style: normal;
   transform: translateY(112%);
-  transition: transform 1s var(--ease);
+  transition: transform 0.72s var(--ease);
   transition-delay: var(--d, 0s);
 }
 .is-in .split-word > i { transform: translateY(0); }
@@ -2047,7 +2047,7 @@ body::after {
 [data-reveal] {
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
 }
 [data-reveal].is-in { opacity: 1; transform: translateY(0); }
 
@@ -2282,4 +2282,230 @@ body::after {
   .bench__pair { grid-template-columns: 1fr; }
   .bench__bar { flex-direction: column; gap: 6px; }
   .bench__cap { flex-direction: column; gap: 10px; }
+}
+
+/* ============================================================
+   P0-1 TYPOGRAPHY PASS
+   原本 43px 直接跳到 13px，中间是空的；等宽标签 8–9.5px 也偏小。
+   这里补一档 17–21px 的「导语」，正文统一 15.5–16px，标签 9.5–11px。
+   ============================================================ */
+
+/* ① 导语档：首屏导语由 13px 正文字号升为衬线导语 */
+.hero__lede {
+  font-family: var(--serif);
+  font-size: clamp(17px, 1.42vw, 21px);
+  line-height: 1.7;
+  letter-spacing: -0.004em;
+  max-width: 40em;
+  color: color-mix(in srgb, var(--surface-fg) 78%, transparent);
+  text-wrap: pretty;
+}
+
+/* ② 正文：13 / 13.5 / 12.5 → 15.5 / 16 */
+.about__body p {
+  font-size: 16px;
+  line-height: 1.86;
+  color: color-mix(in srgb, var(--surface-fg) 64%, transparent);
+}
+.flow__hand-copy p {
+  font-size: 15.5px;
+  line-height: 1.82;
+  color: color-mix(in srgb, var(--surface-fg) 62%, transparent);
+}
+.sys-card__desc { font-size: 15.5px; line-height: 1.72; }
+.bench__cap { font-size: 15px; line-height: 1.7; }
+.cv__note { font-size: 15px; line-height: 1.8; }
+.player__desc { font-size: 15px; line-height: 1.85; }
+.work__sub { font-size: 14.5px; line-height: 1.6; }
+
+/* ============================================================
+   P0-4 作品行：不再用「…」截断说明，放到两到三行说完
+   ============================================================ */
+.works { max-width: min(880px, 63vw); }
+.work__sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: clip;
+  max-width: 44em;
+  color: color-mix(in srgb, var(--surface-fg) 58%, transparent);
+}
+
+/* ============================================================
+   P1-5 / P1-6 ARCHIVE 放大 + 红色氛围降噪
+   15 部成片是全站最重的内容，原来只有 180px 宽；红色环境光
+   原本 opacity .3 / blur 120px，把「点缀红」变成了「红雾」。
+   ============================================================ */
+.reel__item { flex: 0 0 clamp(186px, 15.4vw, 250px); }
+.reel__grid-wrap { padding-bottom: 14px; }
+/* 卡片变宽后，两端的「上一张时长 / 下一张序号」会贴在一起，改为左对齐读作一组 */
+.reel__meta { justify-content: flex-start; gap: 9px; }
+
+/* `.works` 的放宽不能带到窄屏 */
+@media (max-width: 960px) {
+  .works { max-width: 100%; }
+}
+
+.works-sec::after {
+  opacity: 0.13;
+  filter: blur(150px);
+  width: min(58vw, 720px);
+}
+.about::after { opacity: 0.1; }
+.systems::after {
+  opacity: 0.1;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--red) 46%, transparent), transparent 66%);
+}
+
+/* ============================================================
+   P1-8 关于区对齐 + 工作台「还有下文」的底部渐隐
+   ============================================================ */
+.about__body, .about__spec { align-self: end; }
+@media (max-width: 860px) {
+  .about__body, .about__spec { align-self: stretch; }
+}
+.bench__pane::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: clamp(64px, 9vw, 120px);
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--surface-bg) 88%, transparent) 78%, var(--surface-bg) 100%);
+  pointer-events: none;
+}
+
+/* ============================================================
+   P2-9 LAB 列表：两列右对齐 → 单列 + 固定名次列，左边缘不再锯齿
+   ============================================================ */
+.lab__list { grid-template-columns: 1fr; gap: 0; }
+.lab__list li {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 24px;
+  align-items: baseline;
+  font-size: 14px;
+}
+.lab__list li span {
+  font-size: 13px;
+  text-align: left;
+  color: color-mix(in srgb, var(--surface-fg) 52%, transparent);
+}
+
+/* ============================================================
+   P2-10 页脚：邮箱升为第二层级；两张自媒体截图统一压暗成同一族
+   ============================================================ */
+.footer__cols a[href^="mailto:"] {
+  font-family: var(--serif-en);
+  font-size: clamp(17px, 1.45vw, 21px);
+  line-height: 1.4;
+  letter-spacing: 0.005em;
+  color: var(--surface-fg);
+  display: inline-block;
+  padding-top: 2px;
+  transition: color 0.35s ease;
+}
+.footer__cols a[href^="mailto:"]:hover { color: var(--surface-accent); }
+.social__card { position: relative; background: #0e1014; }
+.social__card img { filter: saturate(0.7) brightness(0.86) contrast(1.06); }
+.social__card:hover img { filter: saturate(0.92) brightness(0.94) contrast(1.04); }
+.social__card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #ece6db;
+  opacity: 0.5;
+  mix-blend-mode: color;
+}
+
+/* ============================================================
+   P2-11 播放器图标换 SVG；衬线统一开启中文比例标点
+   ============================================================ */
+.player__toggle svg { width: 15px; height: 15px; display: none; }
+.player__toggle[data-state="pause"] .player__ico--pause { display: block; }
+.player__toggle[data-state="play"] .player__ico--play { display: block; }
+
+.hero__title,
+.statement__text,
+.sec-title,
+.work__title,
+.sys-card__name,
+.hand-sec__lead,
+.reel-claim__txt,
+.reel-claim__sub,
+.about__big,
+.cv__org,
+.footer__cta-txt,
+.player__title {
+  font-feature-settings: "palt" 1;
+}
+
+/* ③ 等宽标签：8–9.5px → 9.5–11px */
+.label { font-size: 10.5px; }
+.statement__side { font-size: 11px; line-height: 2; }
+.stat__l { font-size: 10.5px; letter-spacing: 0.1em; }
+.lab__title { font-size: 10.5px; }
+.lab__list li b { font-size: 14px; }
+.footer__k { font-size: 10.5px; }
+.reel__head { font-size: 10.5px; }
+.reel__filters button { font-size: 10px; padding: 6px 12px; }
+.reel__meta { font-size: 10.5px; }
+.reel__tag { font-size: 9px; }
+.work__no, .work__len { font-size: 10.5px; }
+.work__cat { font-size: 9.5px; padding: 5px 10px; }
+.work__title em { font-size: 9.5px; }
+.sys-card__no { font-size: 10.5px; }
+.sys-card__en { font-size: 9.5px; }
+.sys-card__tags span { font-size: 9.5px; }
+.sys-card__tags .sys-card__link { font-size: 10px; }
+.bench__bar { font-size: 11px; }
+.bench__no, .bench__link { font-size: 10.5px; }
+.cv__date { font-size: 10px; }
+.cv__role { font-size: 10px; }
+.about__spec dt { font-size: 10.5px; }
+.about__spec dd { font-size: 14px; }
+.social__card b { font-size: 10.5px; }
+.social__card i { font-size: 11.5px; }
+.social__note { font-size: 12.5px; }
+.nav__en { font-size: 9.5px; }
+.nav__menu a { font-size: 10.5px; }
+.nav__menu a b { font-size: 8.5px; }
+.hero__count { font-size: 10px; }
+.hero__scroll { font-size: 9.5px; }
+.sec-note { font-size: 10.5px; }
+.edge { font-size: 9.5px; }
+.player__idx { font-size: 10.5px; }
+.player__en { font-size: 11px; }
+.player__dl dt { font-size: 10px; }
+.player__dl dd { font-size: 11px; }
+.player__nav button, .player__close { font-size: 10.5px; }
+.footer__cols a, .footer__cols p { font-size: 14px; line-height: 1.95; }
+
+/* ============================================================
+   P0-2 IMAGE COHERENCE PASS
+   UI 的墨/骨/红是受控的，图片不是：星云带蓝紫青，02 的白底截图
+   在纸白上浮成一块白板。这里统一成「墨-骨」色系 + 装裱画框。
+   ============================================================ */
+
+/* ① 星云退成暖单色氛围，红色成为页面唯一的饱和色 */
+.sky__img {
+  filter: saturate(0.12) contrast(1.14) brightness(0.7) sepia(0.42);
+}
+.sky--overture .sky__img { opacity: 0.5; }
+.sky--contact .sky__img { opacity: 0.46; }
+
+/* ② 02 截图：纸面比纸底略深一档，白图不再悬浮；加投影当装裱 */
+.sys-card__shot {
+  padding: clamp(14px, 1.5vw, 24px);
+  background: color-mix(in srgb, var(--surface-fg) 4.5%, var(--surface-bg));
+}
+.sys-card__shot img {
+  border: 1px solid color-mix(in srgb, var(--surface-fg) 30%, transparent);
+  box-shadow: 0 26px 52px -34px color-mix(in srgb, var(--surface-fg) 62%, transparent);
+  filter: saturate(0.88) contrast(1.03) brightness(0.99);
+}
+.sys-card:hover .sys-card__shot img {
+  filter: saturate(0.96) contrast(1.03) brightness(1);
 }
