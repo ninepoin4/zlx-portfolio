@@ -292,7 +292,7 @@ export const LAB = [
 
 export const STATS = [
   { value: 400, suffix: '万+', label: '全平台累计内容播放' },
-  { value: 2000, suffix: '+', label: '真实工作流交付运行' },
+  { value: 5000, suffix: '+', label: '真实工作流交付运行' },
   { value: 300, suffix: '%', label: '美工部门出图提效' },
   { value: 8000, suffix: '+', label: '自媒体矩阵沉淀粉丝' },
 ];
